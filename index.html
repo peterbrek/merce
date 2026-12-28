@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mérce">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E9EEF3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090C11" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<!-- A manifestben szándékosan nincs start_url: így a főképernyőre tett app a kulcsos linket nyitja meg. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="icon" type="image/png" href="ikon.png">
+<title>Mérce</title>
+<script>try { var mod = JSON.parse(localStorage.getItem('merce_mod')); if (mod) document.documentElement.dataset.mod = mod; } catch (e) {}</script>
+<style>
+  /* Színek: a telefon beállítását követi, vagy amit az Emlékeztetők fülön választasz (data-mod). */
+  :root {
+    color-scheme: light; --blur: blur(15px) saturate(185%);
+    --ground: #E9EEF3; --ink: #16181C; --ink2: #33383F; --muted: #4E545E; --faint: #7E858F; --line: rgba(22, 24, 28, 0.10); --ring: #FFFFFF; --solid: #FFFFFF;
+    --accent: #0057B8; --good: #0B5F6B; --warn: #8F3D00; --error: #A81D12; --teal: #137E8C; --band: rgba(19, 126, 140, 0.17); --soft: rgba(0, 98, 204, 0.13);
+    --card: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54)); --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 10px 30px rgba(24, 45, 60, 0.10);
+    --bar: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.46)); --bar-sh: inset 0 1px 0 #FFFFFF, inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 30px rgba(24, 45, 60, 0.18);
+    --on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 60, 130, 0.12); --field: rgba(96, 108, 124, 0.13); --track: rgba(96, 108, 124, 0.20); --seg-on: rgba(255, 255, 255, 0.92);
+    --pad: linear-gradient(180deg, rgba(172, 184, 200, 0.46), rgba(172, 184, 200, 0.34)); --key: rgba(255, 255, 255, 0.88); --lens: rgba(255, 255, 255, 0.42); --lens-line: rgba(255, 255, 255, 0.98); --lens-sh: 0 2px 7px rgba(16, 30, 40, 0.32), inset 0 1px 1px #FFFFFF;
+    --z-low: linear-gradient(180deg, #D3D8E0, #BAC0CB); --z-good: linear-gradient(180deg, #2A97A6, #117684); --z-mid: linear-gradient(180deg, #F8CF98, #EFB067); --z-high: linear-gradient(180deg, #E88444, #CF5F15);
+    --dlg: rgba(250, 252, 254, 0.94); --toast: rgba(30, 34, 40, 0.88);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-mod="vilagos"]) {
+    color-scheme: dark;
+    --ground: #090C11; --ink: #F5F6F8; --ink2: #DADDE2; --muted: #B4BAC4; --faint: #868D98; --line: rgba(255, 255, 255, 0.13); --ring: #1B2028; --solid: #1B2028;
+    --accent: #7ABAFF; --good: #73DAE6; --warn: #FFBC7D; --error: #FF9A90; --teal: #2AA6B6; --band: rgba(69, 195, 210, 0.20); --soft: rgba(122, 186, 255, 0.20);
+    --card: linear-gradient(180deg, rgba(74, 82, 95, 0.46), rgba(40, 46, 56, 0.50)); --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 34px rgba(0, 0, 0, 0.42);
+    --bar: linear-gradient(180deg, rgba(92, 101, 115, 0.54), rgba(46, 52, 62, 0.58)); --bar-sh: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 12px 34px rgba(0, 0, 0, 0.5);
+    --on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.28); --field: rgba(190, 204, 224, 0.15); --track: rgba(190, 204, 224, 0.20); --seg-on: rgba(255, 255, 255, 0.24);
+    --pad: rgba(70, 78, 90, 0.40); --key: rgba(200, 212, 230, 0.20); --lens: rgba(255, 255, 255, 0.22); --lens-line: rgba(255, 255, 255, 0.75); --lens-sh: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    --z-low: linear-gradient(180deg, #626873, #4B505A); --z-good: linear-gradient(180deg, #45C3D2, #2196A6); --z-mid: linear-gradient(180deg, #E2AA5E, #C28435); --z-high: linear-gradient(180deg, #F78B4C, #DB5F20);
+    --dlg: rgba(34, 39, 48, 0.95); --toast: rgba(72, 79, 91, 0.92);
+  } }
+  :root[data-mod="sotet"] {
+    color-scheme: dark;
+    --ground: #090C11; --ink: #F5F6F8; --ink2: #DADDE2; --muted: #B4BAC4; --faint: #868D98; --line: rgba(255, 255, 255, 0.13); --ring: #1B2028; --solid: #1B2028;
+    --accent: #7ABAFF; --good: #73DAE6; --warn: #FFBC7D; --error: #FF9A90; --teal: #2AA6B6; --band: rgba(69, 195, 210, 0.20); --soft: rgba(122, 186, 255, 0.20);
+    --card: linear-gradient(180deg, rgba(74, 82, 95, 0.46), rgba(40, 46, 56, 0.50)); --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 34px rgba(0, 0, 0, 0.42);
+    --bar: linear-gradient(180deg, rgba(92, 101, 115, 0.54), rgba(46, 52, 62, 0.58)); --bar-sh: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 12px 34px rgba(0, 0, 0, 0.5);
+    --on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.28); --field: rgba(190, 204, 224, 0.15); --track: rgba(190, 204, 224, 0.20); --seg-on: rgba(255, 255, 255, 0.24);
+    --pad: rgba(70, 78, 90, 0.40); --key: rgba(200, 212, 230, 0.20); --lens: rgba(255, 255, 255, 0.22); --lens-line: rgba(255, 255, 255, 0.75); --lens-sh: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    --z-low: linear-gradient(180deg, #626873, #4B505A); --z-good: linear-gradient(180deg, #45C3D2, #2196A6); --z-mid: linear-gradient(180deg, #E2AA5E, #C28435); --z-high: linear-gradient(180deg, #F78B4C, #DB5F20);
+    --dlg: rgba(34, 39, 48, 0.95); --toast: rgba(72, 79, 91, 0.92);
+  }
+  /* Ha a telefonon csökkentett átlátszóság van beállítva: tömör felületek. */
+  @media (prefers-reduced-transparency: reduce) { :root, :root[data-mod] { --card: var(--solid) !important; --bar: var(--solid) !important; --dlg: var(--solid) !important; --blur: none !important; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.35 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  h1, h2, p { margin: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; min-height: 100vh; padding: calc(16px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+  .strip { position: fixed; top: 0; left: 0; right: 0; height: 11px; z-index: 99; pointer-events: none; background-color: var(--ground); -webkit-background-clip: text; background-clip: text; }
+  .head { padding: 0 4px; }
+  .head h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.4px; }
+  .head .sup { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .label { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0; margin-bottom: -8px; font-size: 15px; font-weight: 600; color: var(--muted); }
+  .label .ido { margin: -4px -8px -4px 0; padding: 4px 11px; border-radius: 14px; color: var(--ink); background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  h2.label { display: block; }
+  .card { background: var(--card); border-radius: 26px; box-shadow: var(--card-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .pad { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .note { padding: 0 18px; margin-top: -8px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .card .note { padding: 0; margin: 0; }
+  .txt { font-size: 15px; line-height: 21px; color: var(--ink2); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 8px 18px; border-radius: 25px; background: linear-gradient(180deg, #1470DC, #0056BC); color: #FFFFFF; font-weight: 600; text-decoration: none; text-align: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 8px 22px rgba(0, 86, 188, 0.28); }
+  .btn.sec { background: var(--bar); color: var(--accent); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .card .btn.sec, .dlg .btn.sec { background: var(--soft); box-shadow: var(--on-sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn.del { background: transparent; color: var(--error); box-shadow: none; }
+  .btn:active, .round:active { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row { width: 100%; min-height: 60px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
+  .row + .row, .todo + .row, .row + .todo, .todo + .todo { position: relative; }
+  .row + .row::before, .todo + .row::before, .row + .todo::before, .todo + .todo::before { content: ''; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--line); }
+  .plain .row + .row::before { left: 18px; right: 18px; }
+  .plain .row { padding: 10px 18px; }
+  .row .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .row .t { font-weight: 600; }
+  .plain .row .t { font-weight: 400; }
+  .row .s { font-size: 15px; line-height: 20px; color: var(--muted); }
+  .plain .row .s { font-size: 13px; line-height: 17px; }
+  .row .r { font-size: 15px; color: var(--muted); }
+  .row svg, .todo svg { flex: none; }
+  .todo .row { padding-bottom: 6px; }
+  .todo .more { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .days7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .days7 i { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .days7 i b { display: block; height: 100%; background: var(--z-good); }
+  .between { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .big { font-size: 28px; line-height: 34px; font-weight: 700; }
+  .unit { font-size: 15px; color: var(--ink2); }
+  .dev { font-size: 15px; font-weight: 600; text-align: right; }
+  .dev.good { color: var(--good); } .dev.warn { color: var(--warn); } .dev.none { color: var(--muted); font-weight: 500; }
+  .scale { display: flex; flex-direction: column; gap: 6px; }
+  .bar { position: relative; height: 26px; }
+  .bar .z { position: absolute; left: 0; right: 0; top: 7px; height: 12px; border-radius: 6px; overflow: hidden; display: flex; gap: 2px; }
+  /* A jelölő üvegcsepp: átlátszik rajta a sáv, a közepén vékony vonal mutatja a pontos helyet. */
+  .bar .m, .legend i.mk { position: absolute; top: -2px; width: 20px; height: 30px; margin-left: -10px; border-radius: 10px; border: 1px solid var(--lens-line); background: var(--lens); box-shadow: var(--lens-sh); -webkit-backdrop-filter: blur(1px) saturate(170%) brightness(1.08); backdrop-filter: blur(1px) saturate(170%) brightness(1.08); transition: left 0.2s ease; }
+  .bar .m::after, .legend i.mk::after { content: ''; position: absolute; left: 7px; top: 6px; width: 4px; height: 16px; border-radius: 2px; background: var(--ink); }
+  .ticks { position: relative; height: 16px; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks .ok { color: var(--good); font-weight: 600; }
+  .legend { display: flex; gap: 18px; padding: 0 4px; font-size: 13px; color: var(--ink2); }
+  .legend span { display: flex; align-items: center; gap: 7px; }
+  .legend i { width: 22px; height: 10px; border-radius: 5px; background: var(--z-good); }
+  .legend i.mk { position: relative; top: 0; margin: 0; width: 16px; height: 22px; border-radius: 8px; }
+  .legend i.mk::after { left: 5px; top: 4px; height: 12px; }
+  .tap { width: 100%; text-align: left; }
+  .round { width: 44px; height: 44px; flex: none; border-radius: 22px; background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; }
+  .round:disabled svg { opacity: 0.35; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 23px; background: var(--field); }
+  .wrap > .seg, .entry .body > .seg { background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .seg button { min-height: 40px; padding: 4px 6px; border-radius: 20px; font-size: 15px; font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--seg-on); box-shadow: 0 2px 8px rgba(16, 30, 40, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .wrap > .seg button[aria-pressed="true"], .entry .body > .seg button[aria-pressed="true"] { background: var(--soft); color: var(--accent); box-shadow: var(--on-sh); }
+  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  th, td { padding: 0; border-bottom: 1px solid var(--line); font-weight: 400; text-align: right; }
+  th:first-child { text-align: left; width: 40%; }
+  thead th { padding: 6px 0 10px; font-size: 13px; color: var(--muted); }
+  td button, td span { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 44px; width: 100%; }
+  td .plus { color: var(--accent); } td .no { color: var(--faint); }
+  tfoot th, tfoot td { padding: 12px 0 4px; border-top: 1px solid var(--faint); border-bottom: 0; font-weight: 600; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  .dn { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .dn button { min-height: 44px; border-radius: 22px; background: var(--field); color: var(--muted); font-size: 14px; font-weight: 600; }
+  .dn button[aria-pressed="true"] { background: linear-gradient(180deg, #1C8795, #0D6A77); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  .fld { min-height: 40px; border: 0; border-radius: 13px; background: var(--field); padding: 0 12px; font-size: 17px; font-weight: 600; text-align: center; -webkit-appearance: none; appearance: none; }
+  .sw { width: 64px; height: 44px; flex: none; display: flex; align-items: center; }
+  .sw i { width: 64px; height: 30px; border-radius: 15px; background: var(--track); position: relative; transition: background 0.2s; }
+  .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 38px; height: 26px; border-radius: 13px; background: linear-gradient(180deg, #FFFFFF, #F1F4F7); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25); transition: left 0.2s; }
+  .sw[aria-checked="true"] i { background: #34C759; } .sw[aria-checked="true"] i::after { left: 24px; }
+  .tabs { position: fixed; left: 14px; right: 14px; bottom: calc(max(env(safe-area-inset-bottom), 20px) - 6px); z-index: 10; max-width: 532px; margin: 0 auto; height: 62px; padding: 4px; border-radius: 31px;
+    background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs button { border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--ink2); }
+  .tabs button[aria-current="page"] { background: var(--soft); color: var(--accent); box-shadow: var(--on-sh); }
+  .entry { position: fixed; inset: 0; z-index: 20; background: var(--ground); display: flex; flex-direction: column; overflow: hidden; }
+  .entry .top { padding: calc(10px + env(safe-area-inset-top)) 16px 8px; max-width: 560px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+  .entry .ttl { text-align: center; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 20px; }
+  .entry .ttl b { font-weight: 600; } .entry .ttl span { font-size: 13px; color: var(--accent); display: flex; align-items: center; gap: 4px; }
+  .entry .body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 16px 14px; max-width: 560px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .entry .foot { padding: 0 16px 10px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .keys { background: var(--pad); box-shadow: inset 0 1px 0 var(--lens-line); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 26px 26px 0 0; padding: 9px 8px calc(9px + max(env(safe-area-inset-bottom), 6px)); }
+  .keys div { max-width: 544px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .keys button { height: 47px; border-radius: 14px; background: var(--key); font-size: 25px; line-height: 1; -webkit-user-select: none; user-select: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(16, 30, 40, 0.14); }
+  .keys button.fn { background: transparent; box-shadow: none; } .keys button:active { opacity: 0.55; }
+  .cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .cell { border: 2px solid transparent; border-radius: 18px; background: var(--field); padding: 6px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .cell[aria-pressed="true"] { border-color: var(--accent); }
+  .cell .l { font-size: 13px; color: var(--muted); } .cell .v { font-size: 30px; line-height: 36px; font-weight: 700; } .cell .v.e { color: var(--faint); font-weight: 500; }
+  .cell small { font-size: 12px; color: var(--muted); }
+  .mini { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .mini .between { padding: 0 4px; font-size: 15px; }
+  .err { color: var(--error); font-size: 15px; line-height: 20px; padding: 0 4px; }
+  .when { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .chart { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+  .chart text { font-size: 12px; fill: var(--muted); }
+  .toast { pointer-events: none; position: fixed; left: 16px; right: 16px; bottom: calc(max(env(safe-area-inset-bottom), 20px) + 70px); z-index: 40; max-width: 520px; margin: 0 auto; padding: 13px 18px; border-radius: 22px; background: var(--toast); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: #FFFFFF; font-size: 15px; line-height: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25); }
+  .toast.bad { background: rgba(143, 29, 18, 0.94); }
+  .dlg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .dlg > div { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; border-radius: 30px; background: var(--dlg); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); padding: 22px 20px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--lens-line); }
+  .dlg h2 { font-size: 20px; line-height: 25px; }
+  textarea { width: 100%; min-height: 96px; border: 0; border-radius: 16px; background: var(--field); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 16px; }
+  a { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="strip" aria-hidden="true"></div>
+<main id="app" class="wrap"></main>
+<nav id="tabs" class="tabs" aria-label="Fő menü" hidden></nav>
+<div id="entry"></div>
+<div id="dlg"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- Kapcsolat a táblázattal ----------------
+   * A link ?api=…&kulcs=… része mondja meg, melyik webalkalmazáshoz szóljon az app. Az app megjegyzi.
+   */
+  const TAR = { kapcsolat: 'merce_kapcsolat', adat: 'merce_adatok', sor: 'merce_varo', push: 'merce_ertesites' };
+  const olvas = (k, alap) => { try { return JSON.parse(localStorage.getItem(k)) || alap; } catch (e) { return alap; } };
+  const ir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  function kapcsolat(szoveg) {
+    const m = (n, minta) => { const x = String(szoveg || '').match(new RegExp('[?&]' + n + '=(' + minta + ')(?:[&#\\s]|$)')); return x ? x[1] : ''; };
+    const regi = olvas(TAR.kapcsolat, {});
+    const uj = { api: m('api', '[A-Za-z0-9_-]{20,}'), kulcs: m('kulcs', '[A-Za-z0-9_-]{16,}') };
+    if (uj.api && uj.kulcs) {
+      if (regi.api && (regi.api !== uj.api || regi.kulcs !== uj.kulcs)) { try { localStorage.removeItem(TAR.adat); localStorage.removeItem(TAR.push); } catch (e) {} }
+      ir(TAR.kapcsolat, uj);
+      return uj;
+    }
+    return regi.api && regi.kulcs ? regi : null;
+  }
+  let CONN = kapcsolat(location.search);
+
+  async function hivas(fn, args) {
+    const vege = new AbortController(), ora = setTimeout(() => vege.abort(), 30000);
+    let szoveg;
+    try {
+      const r = await fetch('https://script.google.com/macros/s/' + CONN.api + '/exec', {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', credentials: 'omit', redirect: 'follow', signal: vege.signal,
+        body: JSON.stringify({ fn: fn, args: args || [], kulcs: CONN.kulcs })
+      });
+      szoveg = await r.text();
+    } catch (e) { throw hiba('Nincs kapcsolat a táblázattal.', true); } finally { clearTimeout(ora); }
+    let b = null;
+    try { b = JSON.parse(szoveg); } catch (e) {}
+    if (!b) throw hiba('A webalkalmazás nem adatot küldött. Nézd meg, hogy a telepítésnél a Hozzáférés „Bárki”, és csinálj Új verziót.', true);
+    if (!b.ok) throw hiba(b.error || 'Ismeretlen hiba.', /^(Nincs hozzáférés|Ehhez frissíteni)/.test(b.error || ''));
+    return b.data;
+  }
+  function hiba(uzenet, marad) { const e = new Error(uzenet); e.marad = marad; return e; }
+
+  /* ---------------- Állapot ---------------- */
+
+  const S = { adat: olvas(TAR.adat, null), varo: olvas(TAR.sor, []), ful: 'ma', trend: null, tav: 90, pont: {}, het: null, beir: null, frissul: false, gond: '', push: 'ismeretlen' };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* A még el nem küldött módosítások rákerülnek a táblázatból jött adatra. */
+  function alkalmaz(a, m) {
+    const r = m.args[0], egyezik = (o, x) => o.datum === x.datum && o.napszak === x.napszak && o.kar === x.kar;
+    if (m.fn === 'sulyMentes') a.suly = a.suly.filter((o) => o.datum !== r.datum).concat({ datum: r.datum, ido: r.ido, suly: r.suly, zsir: r.zsir });
+    if (m.fn === 'vernyomasMentes') a.vernyomas = a.vernyomas.filter((o) => !egyezik(o, r)).concat(r);
+    if (m.fn === 'torles') { const x = m.args[1]; a[r] = a[r].filter((o) => (r === 'suly' ? o.datum !== x.datum : !egyezik(o, x))); }
+    if (m.fn === 'beallitasMentes') Object.assign(a.beallitasok, r);
+    a.suly.sort(sorrend); a.vernyomas.sort(sorrend);
+  }
+  const NSZ = { Reggel: 1, 'Napközben': 2, Este: 3 };
+  const sorrend = (a, b) => { const x = a.datum + (NSZ[a.napszak] || 0) + a.ido, y = b.datum + (NSZ[b.napszak] || 0) + b.ido; return x < y ? -1 : x > y ? 1 : 0; };
+
+  function befogad(uj) {
+    S.varo.forEach((m) => alkalmaz(uj, m));
+    S.adat = uj; ir(TAR.adat, uj); ertesitoAdat();
+  }
+
+  function modosit(fn, args) {
+    const m = { fn: fn, args: args };
+    alkalmaz(S.adat, m); ir(TAR.adat, S.adat);
+    S.varo.push(m); ir(TAR.sor, S.varo);
+    ertesitoAdat(); rajzol(); kuld();
+  }
+
+  let kuldes = null;
+  function kuld() { return kuldes || (kuldes = kuldBelul().finally(() => { kuldes = null; if (S.varo.length && !S.gond) kuld(); })); }
+  async function kuldBelul() {
+    if (!CONN) return;
+    S.frissul = true;
+    try {
+      if (!S.varo.length) befogad(await hivas('allapot'));
+      while (S.varo.length) {
+        const m = S.varo[0];
+        try {
+          const uj = await hivas(m.fn, m.args);
+          S.varo.shift(); ir(TAR.sor, S.varo); befogad(uj);
+        } catch (e) {
+          if (e.marad) throw e;
+          S.varo.shift(); ir(TAR.sor, S.varo);          // a táblázat elutasította: nem próbálja újra
+          uzen('Nem mentettem el: ' + e.message, true);
+          befogad(await hivas('allapot'));
+        }
+      }
+      S.gond = '';
+    } catch (e) { S.gond = e.message; }
+    S.frissul = false;
+    rajzol();
+  }
+
+  /* ---------------- Dátumok és ütemezés ---------------- */
+
+  const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+  const HOR = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+  const NAP = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'];
+  const NR = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
+  const ket = (n) => ('0' + n).slice(-2);
+  const nagy = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const ma = () => { const d = new Date(); return d.getFullYear() + '-' + ket(d.getMonth() + 1) + '-' + ket(d.getDate()); };
+  const most = () => { const d = new Date(); return ket(d.getHours()) + ':' + ket(d.getMinutes()); };
+  const ssz = (d) => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
+  const nap = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+  const plusz = (d, n) => nap(ssz(d) + n);
+  const hn = (d) => (ssz(d) + 3) % 7 + 1;                                  // 1 = hétfő … 7 = vasárnap
+  const hetfo = (d) => plusz(d, 1 - hn(d));
+  const ora = (t) => String(t || '').replace(/^0/, '');
+  const hosszu = (d) => { const x = d.split('-'); return (x[0] !== ma().slice(0, 4) ? x[0] + '. ' : '') + HO[x[1] - 1] + ' ' + Number(x[2]) + '.'; };
+  const rovid = (d) => { const x = d.split('-'); return HOR[x[1] - 1] + ' ' + Number(x[2]) + '.'; };
+  const mikor = (d) => { const k = ssz(ma()) - ssz(d); return k === 0 ? 'ma' : k === 1 ? 'tegnap' : hosszu(d); };
+  const hetNev = (h) => { const a = h.split('-'), b = plusz(h, 6).split('-'); return HO[a[1] - 1] + '\u00a0' + Number(a[2]) + (a[1] === b[1] ? '' : '. ') + '\u2060–\u2060' + (a[1] === b[1] ? '' : ' ' + HO[b[1] - 1] + '\u00a0') + Number(b[2]) + '.'; };
+
+  const B = () => S.adat.beallitasok;
+  const vernyomasHet = (h, b) => { const n = (ssz(h) - ssz(b.kezdet)) / 7; return n >= 0 && n % b.gyakorisag === 0; };
+  const vernyomasNap = (d, b) => vernyomasHet(hetfo(d), b);
+  function kovetkezoHet(utan, b) { let h = plusz(hetfo(utan), 7); for (let i = 0; i < 400 && !vernyomasHet(h, b); i++) h = plusz(h, 7); return h; }
+
+  const sulyNapon = (d) => S.adat.suly.find((o) => o.datum === d);
+  const vernyomasKor = (d, nsz, kar) => S.adat.vernyomas.find((o) => o.datum === d && o.napszak === nsz && (!kar || o.kar === kar));
+
+  function teendok(d) {
+    const b = B(), n = hn(d), ki = [], s = b.sulyNapok.includes(n), z = b.zsirNapok.includes(n), van = sulyNapon(d) || {};
+    if (s || z) ki.push({ tipus: 'suly', napszak: 'Reggel', cim: s && z ? 'Súly és testzsír' : s ? 'Súly' : 'Testzsír', kesz: (!s || van.suly != null) && (!z || van.zsir != null), rekord: van });
+    if (vernyomasNap(d, b)) ['Reggel', 'Este'].forEach((nsz) => {
+      const ketto = n === 4 && nsz === 'Reggel', bal = vernyomasKor(d, nsz, 'Bal'), jobb = vernyomasKor(d, nsz, 'Jobb');
+      if (ketto) ki.push({ tipus: 'vernyomas', napszak: nsz, kar: 'Jobb', cim: 'Vérnyomás, jobb kar', kesz: !!jobb, rekord: jobb });
+      ki.push({ tipus: 'vernyomas', napszak: nsz, kar: ketto || !jobb || bal ? 'Bal' : 'Jobb', cim: ketto ? 'Vérnyomás, bal kar' : 'Vérnyomás és pulzus', kesz: !!(bal || (!ketto && jobb)), rekord: bal || jobb });
+    });
+    return ki;
+  }
+
+  /* ---------------- Skálák ---------------- */
+
+  const kerek = (n, t) => n.toFixed(t).replace('.', ',');
+  function eletkor(d) { const a = B().szuletes.split('-').map(Number), x = d.split('-').map(Number); return x[0] - a[0] - (x[1] < a[1] || (x[1] === a[1] && x[2] < a[2]) ? 1 : 0); }
+  /* Testzsír: Gallagher és munkatársai életkor és nem szerinti tartományai. */
+  function zsirHatar(kor) {
+    const t = B().nem === 'nő' ? [[21, 33, 39], [23, 34, 40], [24, 36, 42]] : [[8, 20, 25], [11, 22, 28], [13, 25, 30]];
+    return t[kor < 40 ? 0 : kor < 60 ? 1 : 2];
+  }
+  /* h: határok (alacsony | ajánlott | fölötte | magas); az utolsó hiányozhat. */
+  function skala(mi, datum) {
+    if (mi === 'felso') return { h: [90, 120, 135], min: 80, max: 150, t: 0 };       // ESC 2024, otthoni mérés
+    if (mi === 'also') return { h: [60, 70, 85], min: 50, max: 95, t: 0 };
+    if (mi === 'pulzus') return { h: [60, 100], min: 40, max: 120, t: 0, puha: true };
+    if (mi === 'zsir') { const h = zsirHatar(eletkor(datum || ma())); return { h: h, min: Math.max(0, h[0] - 6), max: h[2] + 7, t: 1, e: ' ponttal' }; }
+    const m = B().magassag;
+    if (!m) return null;
+    const q = m * m / 1e4;                                                            // BMI 18,5 – 25 – 30
+    return { h: [18.5 * q, 25 * q, 30 * q], min: 16 * q, max: 36 * q, t: 1, e: ' kg-mal' };
+  }
+  const RAG = { 1: 'gyel', 2: 'vel', 3: 'mal', 4: 'gyel', 5: 'tel', 6: 'tal', 7: 'tel', 8: 'cal', 9: 'cel' };
+  const RAG10 = { 1: 'zel', 2: 'szal', 3: 'cal', 4: 'nel', 5: 'nel', 6: 'nal', 7: 'nel', 8: 'nal', 9: 'nel' };
+  const raggal = (n) => n + '-' + (n % 10 ? RAG[n % 10] : n % 100 ? RAG10[(n % 100) / 10] : 'zal');
+  function elteres(mi, v, datum) {
+    const s = skala(mi, datum);
+    if (!s || v == null) return { sz: '', o: 'none' };
+    const f = v - s.h[1], a = s.h[0] - v, m = (n) => (s.e ? kerek(n, 1) + s.e : raggal(Math.round(n)));
+    if (f > 0 && Number(f.toFixed(s.t)) > 0) return { sz: m(f) + ' fölötte', o: 'warn' };
+    if (a > 0 && Number(a.toFixed(s.t)) > 0) return { sz: m(a) + ' alatta', o: s.puha ? 'none' : 'warn' };
+    return { sz: v >= s.h[1] ? 'a felső határon' : 'ajánlott', o: 'good' };
+  }
+  const dev = (mi, v, d) => { const e = elteres(mi, v, d); return '<span class="dev ' + e.o + '">' + e.sz + '</span>'; };
+  function savok(mi, v, datum, felirat) {
+    const s = skala(mi, datum);
+    if (!s) return '';
+    const p = (x) => Math.max(1.5, Math.min(98.5, (x - s.min) / (s.max - s.min) * 100));
+    const szin = s.h.length === 3 ? ['low', 'good', 'mid', 'high'] : ['low', 'good', 'high'], h = [s.min].concat(s.h, s.max);
+    return '<div class="bar" aria-hidden="true"><div class="z">' + szin.map((c, i) => '<span style="flex:' + (h[i + 1] - h[i]).toFixed(2) + ';background:var(--z-' + c + ')"></span>').join('') + '</div>' +
+      (v == null ? '' : '<div class="m" style="left:' + p(v).toFixed(1) + '%"></div>') + '</div>' +
+      '<div class="ticks">' + s.h.map((x) => '<span style="left:' + p(x).toFixed(1) + '%">' + Math.round(x) + '</span>').join('') +
+      (felirat ? '<span class="ok" style="left:' + ((p(s.h[0]) + p(s.h[1])) / 2).toFixed(1) + '%">ajánlott</span>' : '') + '</div>';
+  }
+  const mutato = (cim, mi, v, d) => '<div class="scale"><div class="between"><span class="unit">' + cim + ' <strong class="big" style="margin-left:4px;color:var(--ink)">' + v + '</strong></span>' + dev(mi, v, d) + '</div>' + savok(mi, v, d) + '</div>';
+
+  const atl = (t) => (t.length ? t.reduce((a, b) => a + b, 0) / t.length : null);
+  function atlag(rekordok) {
+    const m = [].concat.apply([], rekordok.map((r) => r.meresek)), o = (i) => { const v = atl(m.map((x) => x[i]).filter((x) => x != null && x !== '')); return v == null ? null : Math.round(v); };
+    return m.length ? { f: o(0), a: o(1), p: o(2), db: m.length } : null;
+  }
+
+  /* ---------------- Ikonok ---------------- */
+
+  const sv = (d, w, m) => '<svg width="' + (m || 24) + '" height="' + (m || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const IK = {
+    ma: sv('<path d="M4 12.5l5 5L20 6.5"/>'), ertekek: sv('<path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3"/>'), het: sv('<path d="M3 12h4l2.5-6 4.5 12 2.5-6H21"/>'),
+    csengo: sv('<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4"/>'), jobbra: sv('<path d="M9 5l7 7-7 7"/>', 2.2, 18), balra: sv('<path d="M15 5l-7 7 7 7"/>', 2.4), x: sv('<path d="M6 6l12 12M18 6L6 18"/>', 2.4, 22), le: sv('<path d="M6 9l6 6 6-6"/>', 2.6, 13), pipa: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.8, 20),
+    torol: '<svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H10l-7-8zM15 9l6 6M21 9l-6 6"/></svg>',
+    kesz: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--teal)"/><path d="M8.5 14.5l3.8 3.8 7.4-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ures: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--faint)" stroke-width="2"/></svg>',
+    sor: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'
+  };
+
+  /* ---------------- Képernyők ---------------- */
+
+  const fej = (cim, felul) => '<div class="head">' + (felul ? '<div class="sup">' + felul + '</div>' : '') + '<h1>' + cim + '</h1></div>';
+  const ertekSzoveg = (t) => t.tipus === 'suly' ? [t.rekord.suly != null ? kerek(t.rekord.suly, 1) + ' kg' : '', t.rekord.zsir != null ? kerek(t.rekord.zsir, 1) + '%' : ''].filter(Boolean).join(', ')
+    : ((x) => x.f + '/' + x.a + (x.p ? ', pulzus ' + x.p : ''))(atlag([t.rekord]));
+  const nyit = (t, d) => 'data-a="beir" data-t="' + t.tipus + '" data-d="' + d + '" data-n="' + t.napszak + '" data-k="' + (t.kar || '') + '"';
+
+  const ujLink = () => (/^Nincs hozzáférés/.test(S.gond) ? '<button class="btn sec" data-a="ujlink">Új link beillesztése</button>' : '<button class="btn sec" data-a="ujra">Újra</button>');
+
+  function kepMa() {
+    const d = ma(), b = B(), l = teendok(d), h = [fej('Ma', nagy(NAP[hn(d) - 1]) + ', ' + hosszu(d))];
+    if (S.varo.length && S.gond) h.push('<div class="card pad"><p class="txt">' + S.varo.length + ' módosítás még nincs a táblázatban. A telefon megjegyezte, és elküldi, amint lehet.</p><p class="note">' + esc(S.gond) + '</p><button class="btn sec" data-a="ujra">Küldés most</button></div>');
+    else if (S.gond && !/^Nincs kapcsolat/.test(S.gond)) h.push('<div class="card pad"><p class="txt">' + esc(S.gond) + '</p>' + ujLink() + '</div>');
+    if (S.push === 'ki') h.push('<div class="card pad"><p class="txt">Az értesítés még nincs bekapcsolva ezen a telefonon.</p><button class="btn sec" data-a="pushbe">Értesítés bekapcsolása</button></div>');
+    if (S.push === 'fokepernyo') h.push('<div class="card pad"><p class="txt">Értesítés csak a főképernyőről indított appnak jön: <strong>Megosztás › Főképernyőhöz adás</strong>, utána onnan nyisd meg.</p></div>');
+    const kor = [['Reggel', b.reggel], ['Este', b.este]], elso = (most() >= '15:00' && l.find((t) => !t.kesz && t.napszak === 'Este')) || l.find((t) => !t.kesz && t.napszak === 'Reggel');
+    kor.forEach((k) => {
+      const t = l.filter((x) => x.napszak === k[0]);
+      if (!t.length) return;
+      h.push('<div class="label"><span>' + k[0] + '</span><span class="ido">' + ora(k[1]) + '</span></div><div class="card">' + t.map((x) => {
+        if (x.kesz) return '<button class="row" ' + nyit(x, d) + '>' + IK.kesz + '<span class="mid"><span class="t">' + x.cim + '</span><span class="s">' + ertekSzoveg(x) + '</span></span><span class="r">' + ora(x.rekord.ido) + '</span></button>';
+        const al = x.tipus === 'suly' ? 'WC után, evés előtt' : x.cim.includes('kar') ? (x.kar === 'Jobb' ? 'Ezzel kezdd, 2 mérés' : 'Utána ez, 2 mérés') : 'Bal kar, 2 mérés';
+        if (x !== elso) return '<button class="row" ' + nyit(x, d) + '>' + IK.ures + '<span class="mid"><span class="t">' + x.cim + '</span><span class="s">' + al + '</span></span><span class="r">' + IK.jobbra + '</span></button>';
+        return '<div class="todo"><div class="row">' + IK.sor + '<span class="mid"><span class="t">' + x.cim + '</span><span class="s">' + al + '</span></span></div><div class="more">' +
+          (x.tipus === 'vernyomas' ? '<p class="txt">Ülj 5 percet nyugodtan' + (x.napszak === 'Reggel' ? ', a kávé előtt' : '') + '. A mandzsetta szívmagasságban legyen.</p>' : '') + '<button class="btn" ' + nyit(x, d) + '>Értékek beírása</button></div></div>';
+      }).join('') + '</div>');
+    });
+    if (!l.length) {
+      let k = plusz(d, 1);
+      for (let i = 0; i < 400 && !teendok(k).length; i++) k = plusz(k, 1);
+      const t = teendok(k);
+      h.push('<div class="card pad"><p class="t" style="font-weight:600">Ma nincs mérés</p>' + (t.length ? '<p class="txt">A következő: ' + (ssz(k) - ssz(d) === 1 ? 'holnap' : NAP[hn(k) - 1] + (ssz(k) - ssz(d) > 6 ? ', ' + hosszu(k).replace(/\.$/, '') : '')) + ', ' + t.map((x) => x.cim.toLowerCase()).filter((x, i, y) => y.indexOf(x) === i).join(', ') + '.</p>' : '') + '</div>');
+    }
+    if (vernyomasNap(d, b)) {
+      const m = hetfo(d);
+      h.push('<button class="card pad tap" data-a="ful" data-f="het"><span class="between"><span style="font-weight:600">Vérnyomáshét</span><span class="r unit">' + hn(d) + '. nap a 7-ből</span></span><span class="days7">' +
+        [0, 1, 2, 3, 4, 5, 6].map((i) => { const x = plusz(m, i), db = (vernyomasKor(x, 'Reggel') ? 1 : 0) + (vernyomasKor(x, 'Este') ? 1 : 0); return '<i><b style="width:' + db * 50 + '%"></b></i>'; }).join('') + '</span></button>');
+    }
+    h.push('<div class="label"><span>Egyéb mérés</span></div><div class="two"><button class="btn sec" data-a="beir" data-t="suly" data-d="' + d + '">Súly</button><button class="btn sec" data-a="beir" data-t="vernyomas" data-d="' + d + '" data-n="" data-k="">Vérnyomás</button></div>');
+    return h.join('');
+  }
+
+  const utolso = (t, f) => { for (let i = t.length - 1; i >= 0; i--) if (f(t[i])) return t[i]; return null; };
+  function kepErtekek() {
+    const v = utolso(S.adat.vernyomas, () => true), s = utolso(S.adat.suly, (o) => o.suly != null), z = utolso(S.adat.suly, (o) => o.zsir != null), b = B();
+    const cimke = (o, plusz) => mikor(o.datum) + (o.ido ? ' ' + ora(o.ido) : '') + (plusz ? ', ' + plusz : '');
+    const kartya = (cim, mi, o, plusz, belso) => '<button class="card pad tap" data-a="trend" data-m="' + mi + '"><span class="between"><span style="font-weight:600">' + cim + '</span><span class="unit" style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:3px">' + cimke(o, plusz) + IK.jobbra + '</span></span>' + belso + '</button>';
+    const ures = (cim, t) => '<div class="card pad"><div class="between"><span style="font-weight:600">' + cim + '</span><span class="dev none">még nincs adat</span></div><button class="btn sec" data-a="beir" data-t="' + t + '" data-d="' + ma() + '" data-n="" data-k="">Beírás</button></div>';
+    const egy = (mi, x, e, t, d) => '<span class="scale"><span class="between"><span class="unit"><strong class="big" style="color:var(--ink)">' + kerek(x, t) + '</strong> ' + e + '</span>' + dev(mi, x, d) + '</span>' + savok(mi, x, d) + '</span>';
+    const h = [fej('Értékek', nagy(b.nem) + ', ' + eletkor(ma()) + ' éves' + (b.magassag ? ', ' + b.magassag + ' cm' : '')), '<div class="legend"><span><i></i>ajánlott sáv</span><span><i class="mk"></i>a te értéked</span></div>'];
+    const a = v && atlag([v]);
+    h.push(v ? kartya('Vérnyomás', 'vernyomas', v, v.kar.toLowerCase() + ' kar', mutato('Felső', 'felso', a.f) + mutato('Alsó', 'also', a.a) + '<span class="note">Egy mérés még nem mond sokat, a vérnyomáshét átlaga számít.</span>') : ures('Vérnyomás', 'vernyomas'));
+    const vp = utolso(S.adat.vernyomas, (o) => atlag([o]).p);
+    if (vp) h.push(kartya('Pulzus', 'pulzus', vp, 'ülve', egy('pulzus', atlag([vp]).p, '/perc', 0)));
+    h.push(z ? kartya('Testzsír', 'zsir', z, '', egy('zsir', z.zsir, '%', 1, z.datum)) : ures('Testzsír', 'suly'));
+    h.push(s ? kartya('Súly', 'suly', s, '', egy('suly', s.suly, 'kg', 1)) : ures('Súly', 'suly'));
+    return h.join('');
+  }
+
+  /* ---- Trend ---- */
+
+  const TREND = { vernyomas: 'Vérnyomás', pulzus: 'Pulzus', zsir: 'Testzsír', suly: 'Súly' };
+  function sorozat(mi) {
+    if (mi === 'suly' || mi === 'zsir') return S.adat.suly.filter((o) => o[mi] != null).map((o) => ({ d: o.datum, v: o[mi] }));
+    const napok = {};
+    S.adat.vernyomas.forEach((o) => { (napok[o.datum] = napok[o.datum] || []).push(o); });
+    return Object.keys(napok).sort().map((d) => {
+      const bal = napok[d].filter((o) => o.kar === 'Bal'), a = atlag(bal.length ? bal : napok[d]);
+      return { d: d, v: mi === 'felso' ? a.f : mi === 'also' ? a.a : a.p };
+    }).filter((o) => o.v != null);
+  }
+  function grafikon(mi, egyseg) {
+    const mind = sorozat(mi), tol = S.tav ? plusz(ma(), -S.tav) : '0', p = mind.filter((o) => o.d >= tol), s = skala(mi, ma()), t = s ? s.t : 1;
+    if (!p.length) return '<p class="txt">Ebben az időszakban nincs mérés.</p>';
+    const i = Math.min(p.length - 1, S.pont[mi] == null ? p.length - 1 : S.pont[mi]), W = 322, H = 200, jobb = 288, fent = 14, lent = 172;
+    const ertek = p.map((o) => o.v), hatar = s ? s.h[1] : null;
+    let lo = Math.min.apply(null, ertek), hi = Math.max.apply(null, ertek);
+    if (hatar != null) { lo = Math.min(lo, hatar); hi = Math.max(hi, hatar); }
+    const r = Math.max((hi - lo) * 0.18, t ? 0.8 : 4); lo -= r; hi += r;
+    const lepes = [0.5, 1, 2, 5, 10, 20, 50].find((x) => (hi - lo) / x <= 5) || 100;
+    const a = ssz(p[0].d), z = ssz(p[p.length - 1].d), x = (d) => (z === a ? jobb / 2 : 6 + (ssz(d) - a) / (z - a) * (jobb - 12)), y = (v) => lent - (v - lo) / (hi - lo) * (lent - fent);
+    let g = '';
+    if (s) { const y1 = Math.max(fent, y(s.h[1])), y2 = Math.min(lent, y(s.h[0])); if (y2 > y1) g += '<rect x="0" y="' + y1.toFixed(1) + '" width="' + jobb + '" height="' + (y2 - y1).toFixed(1) + '" fill="var(--band)"/>'; g += '<line x1="0" x2="' + jobb + '" y1="' + y(s.h[1]).toFixed(1) + '" y2="' + y(s.h[1]).toFixed(1) + '" stroke="var(--teal)" stroke-width="1.5"/><text x="' + W + '" y="' + (y(s.h[1]) + 4).toFixed(1) + '" text-anchor="end" style="fill:var(--good);font-weight:600">' + Math.round(s.h[1]) + '</text>'; }
+    for (let v = Math.ceil(lo / lepes) * lepes; v <= hi; v += lepes) {
+      if (hatar != null && Math.abs(y(v) - y(hatar)) < 14) continue;
+      g += '<line x1="0" x2="' + jobb + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="var(--line)"/><text x="' + W + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + (lepes < 1 ? kerek(v, 1) : Math.round(v)) + '</text>';
+    }
+    g += '<line x1="' + x(p[i].d).toFixed(1) + '" x2="' + x(p[i].d).toFixed(1) + '" y1="' + fent + '" y2="' + lent + '" stroke="var(--faint)"/>';
+    if (p.length > 1) g += '<polyline points="' + p.map((o) => x(o.d).toFixed(1) + ',' + y(o.v).toFixed(1)).join(' ') + '" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    g += '<circle cx="' + x(p[i].d).toFixed(1) + '" cy="' + y(p[i].v).toFixed(1) + '" r="6" fill="var(--ink)" stroke="var(--ring)" stroke-width="2"/>';
+    g += z === a ? '<text x="' + jobb / 2 + '" y="193" text-anchor="middle">' + rovid(p[0].d) + '</text>' : '<text x="0" y="193">' + rovid(p[0].d) + '</text><text x="' + jobb + '" y="193" text-anchor="end">' + rovid(p[p.length - 1].d) + '</text>';
+    const leiras = (TREND[mi] || (mi === 'felso' ? 'Felső érték' : 'Alsó érték')) + ', ' + p.length + ' nap, ' + kerek(p[0].v, t) + ' és ' + kerek(p[p.length - 1].v, t) + ' között';
+    return '<div class="between" style="align-items:flex-end"><span class="unit"><strong style="font-size:38px;line-height:44px;color:var(--ink)">' + kerek(p[i].v, t) + '</strong> ' + egyseg + '</span><span style="text-align:right;display:flex;flex-direction:column">' + dev(mi, p[i].v, p[i].d) + '<span style="font-size:13px;color:var(--muted)">' + hosszu(p[i].d) + '</span></span></div>' +
+      '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + leiras + '" data-g="' + mi + '" data-x="' + p.map((o) => x(o.d).toFixed(1)).join(',') + '">' + g + '</svg>';
+  }
+  function kepTrend() {
+    const mi = S.trend, h = ['<button class="round" data-a="vissza" aria-label="Vissza az értékekhez">' + IK.balra + '</button>', fej(TREND[mi]),
+      '<div class="seg">' + [[30, '1 hónap'], [90, '3 hónap'], [365, '1 év'], [0, 'Mind']].map((x) => '<button data-a="tav" data-n="' + x[0] + '" aria-pressed="' + (S.tav === x[0]) + '">' + x[1] + '</button>').join('') + '</div>'];
+    if (mi === 'vernyomas') h.push('<div class="card pad"><span style="font-weight:600">Felső, napi átlag</span>' + grafikon('felso', '') + '</div><div class="card pad"><span style="font-weight:600">Alsó, napi átlag</span>' + grafikon('also', '') + '</div>');
+    else h.push('<div class="card pad">' + grafikon(mi, mi === 'pulzus' ? '/perc' : mi === 'zsir' ? '%' : 'kg') + '</div>');
+    const tol = S.tav ? plusz(ma(), -S.tav) : '0';
+    const l = (mi === 'suly' || mi === 'zsir' ? S.adat.suly.filter((o) => o[mi] != null) : S.adat.vernyomas).filter((o) => o.datum >= tol).slice(-60).reverse();
+    if (l.length) h.push('<h2 class="label">Mérések</h2><div class="card plain">' + l.map((o) => {
+      const s = mi === 'suly' || mi === 'zsir', a = s ? null : atlag([o]);
+      return '<button class="row" data-a="beir" data-t="' + (s ? 'suly' : 'vernyomas') + '" data-d="' + o.datum + '" data-n="' + (o.napszak || '') + '" data-k="' + (o.kar || '') + '"><span class="mid"><span class="t">' + nagy(mikor(o.datum)) + '</span>' +
+        (s ? '' : '<span class="s">' + o.napszak.toLowerCase() + ', ' + o.kar.toLowerCase() + ' kar</span>') + '</span><strong style="font-weight:600">' + (s ? kerek(o[mi], 1) + (mi === 'zsir' ? '%' : ' kg') : mi === 'pulzus' ? (a.p || '–') : a.f + '/' + a.a) + '</strong><span class="r">' + IK.jobbra + '</span></button>';
+    }).join('') + '</div><p class="note">Koppints egy mérésre a javításhoz.' + (mi === 'zsir' || mi === 'suly' ? ' A napi ingadozás főleg víz, a több hetes irány számít.' : '') + '</p>');
+    return h.join('');
+  }
+
+  /* ---- Vérnyomáshét ---- */
+
+  const hetRekordok = (h) => S.adat.vernyomas.filter((o) => o.datum >= h && o.datum <= plusz(h, 6) && o.napszak !== 'Napközben');
+  /* A hét karja: az, amelyiken több mérés van (egyenlőnél a bal). */
+  function hetKar(l) { const b = l.filter((o) => o.kar === 'Bal').length; return b * 2 >= l.length ? 'Bal' : 'Jobb'; }
+  function hetek() {
+    const b = B(), h = {}, m = hetfo(ma());
+    S.adat.vernyomas.forEach((o) => { if (o.napszak !== 'Napközben') h[hetfo(o.datum)] = 1; });
+    if (vernyomasHet(m, b)) h[m] = 1;
+    const l = Object.keys(h).sort();
+    return l.length ? l : [kovetkezoHet(ma(), b)];
+  }
+  function ertekeles(a) {
+    if (a.f >= 135 || a.a >= 85) return 'Eléri a magas vérnyomás otthoni határát (135/85). Mutasd meg orvosnak.';
+    if (a.f < 90 || a.a < 60) return 'Az ajánlottnál alacsonyabb. Ha szédülsz vagy gyenge vagy, beszélj orvossal.';
+    if (a.f >= 120 || a.a >= 70) return 'Az ajánlottnál magasabb, de a magas vérnyomás otthoni határa, 135/85 alatt van. A következő orvosi viziten említsd meg.';
+    return 'Az ajánlott sávban van.';
+  }
+  function karok(l) {
+    const parok = l.filter((o) => o.kar === 'Jobb').map((j) => { const b = l.find((o) => o.kar === 'Bal' && o.datum === j.datum && o.napszak === j.napszak); return b ? { j: atlag([j]), b: atlag([b]), d: j.datum, n: j.napszak } : null; }).filter(Boolean);
+    if (!parok.length) return '';
+    const x = parok[parok.length - 1], k = x.j.f - x.b.f;
+    return nagy(NAP[hn(x.d) - 1]) + ' ' + x.n.toLowerCase() + ' a jobb karon ' + x.j.f + '/' + x.j.a + ', a balon ' + x.b.f + '/' + x.b.a + '. ' +
+      (Math.abs(k) > 10 ? 'A felső érték eltérése 10-nél nagyobb, ezt mutasd meg orvosnak.' : 'A kettő között kicsi az eltérés.');
+  }
+  function kepHet() {
+    const l = hetek(), b = B(), i = Math.max(0, S.het ? l.indexOf(S.het) : l.length - 1), h = l[i], r = hetRekordok(h), kar = hetKar(r), fo = r.filter((o) => o.kar === kar), a = atlag(fo), t = ma();
+    const ki = ['<div class="between" style="align-items:center">' + fej('Vérnyomáshét', nagy(hetNev(h))) + '<span style="display:flex;gap:8px"><button class="round" data-a="het" data-h="' + (l[i - 1] || '') + '" aria-label="Előző vérnyomáshét"' + (i ? '' : ' disabled') + '>' + IK.balra + '</button><button class="round" data-a="het" data-h="' + (l[i + 1] || '') + '" aria-label="Következő vérnyomáshét"' + (i < l.length - 1 ? '' : ' disabled') + ' style="transform:scaleX(-1)">' + IK.balra + '</button></span></div>'];
+    if (a) ki.push('<div class="card pad"><div class="between"><span style="font-weight:600">A hét átlaga</span><span class="note">' + a.db + ' mérés' + (a.p ? ', pulzus ' + a.p : '') + '</span></div><div style="font-size:52px;line-height:56px;font-weight:700;letter-spacing:-1px">' + a.f + '/' + a.a + '</div>' + [['Felső', 'felso', a.f], ['Alsó', 'also', a.a]].map((x) => '<div class="scale"><div class="between"><span class="unit">' + x[0] + '</span>' + dev(x[1], x[2]) + '</div>' + savok(x[1], x[2], null, true) + '</div>').join('') +
+      '<p class="txt">' + (a.db < 12 ? 'A megbízható átlaghoz legalább 12 mérés kell, még ' + (12 - a.db) + ' hiányzik.' : ertekeles(a)) + '</p></div>');
+    else ki.push('<div class="card pad"><p class="txt">' + (h > t ? 'Ezen a héten kezdődik a mérés: hétfőtől vasárnapig, reggel és este két-két alkalommal.' : 'Ezen a héten még nincs mérés.') + '</p></div>');
+    const cella = (d, n) => {
+      const o = r.find((x) => x.datum === d && x.napszak === n && x.kar === kar), x = o && atlag([o]);
+      if (x) return '<button data-a="beir" data-t="vernyomas" data-d="' + d + '" data-n="' + n + '" data-k="' + kar + '">' + x.f + '/' + x.a + '</button>';
+      return d > t || (d === t && n === 'Este' && most() < '15:00') ? '<span class="no">–</span>' : '<button class="plus" data-a="beir" data-t="vernyomas" data-d="' + d + '" data-n="' + n + '" data-k="' + kar + '" aria-label="' + NAP[hn(d) - 1] + ' ' + n.toLowerCase() + ' beírása">Beírás</button>';
+    };
+    const lab = (n) => { const x = atlag(fo.filter((o) => o.napszak === n)); return x ? x.f + '/' + x.a : '–'; }, kr = karok(r);
+    ki.push('<div class="card pad"><table><thead><tr><th scope="col">Nap</th><th scope="col">Reggel</th><th scope="col">Este</th></tr></thead><tbody>' + [0, 1, 2, 3, 4, 5, 6].map((n) => { const d = plusz(h, n); return '<tr><th scope="row">' + nagy(NAP[n]) + '</th><td>' + cella(d, 'Reggel') + '</td><td>' + cella(d, 'Este') + '</td></tr>'; }).join('') +
+      '</tbody><tfoot><tr><th scope="row">Átlag</th><td>' + lab('Reggel') + '</td><td>' + lab('Este') + '</td></tr></tfoot></table>' + (kr ? '<p class="note">' + kr + '</p>' : '') + '</div>');
+    if (a) ki.push('<button class="btn" data-a="pdf" data-h="' + h + '">PDF az orvosnak</button>');
+    ki.push('<button class="card plain tap" data-a="ful" data-f="csengo"><span class="row"><span class="mid"><span class="t">Következő hét</span></span><span class="r">' + hetNev(kovetkezoHet(t, b)) + '</span></span></button>');
+    ki.push('<p class="note" style="margin-top:0">Az app nem ad diagnózist.</p>');
+    return ki.join('');
+  }
+
+  /* ---- Emlékeztetők ---- */
+
+  const GYAK = [[1, 'Hetente'], [2, 'Kéthetente'], [4, 'Havonta'], [13, 'Negyedévente'], [26, 'Félévente']];
+  function kepCsengo() {
+    const b = B(), t = ma(), elso = vernyomasHet(hetfo(t), b) ? hetfo(t) : kovetkezoHet(t, b), kov = [elso];
+    while (kov.length < 3) kov.push(kovetkezoHet(kov[kov.length - 1], b));
+    const kapcs = (id, be, cim, al) => '<div class="row"><span class="mid" id="l-' + id + '"><span class="t">' + cim + '</span>' + (al ? '<span class="s">' + al + '</span>' : '') + '</span><button class="sw" role="switch" aria-checked="' + be + '" aria-labelledby="l-' + id + '" data-a="' + id + '"><i></i></button></div>';
+    const push = { be: 'be van kapcsolva ezen a telefonon', ki: 'nincs bekapcsolva ezen a telefonon', tiltva: 'a telefon beállításaiban le van tiltva', fokepernyo: 'a főképernyőről indított appban kapcsolható be', nincs: 'ez a böngésző nem tudja', ismeretlen: '' }[S.push];
+    const h = [fej('Emlékeztetők'), '<div class="card plain">' + kapcs('pushvalt', S.push === 'be', 'Értesítés', push) +
+      '<label class="row"><span class="mid"><span class="t">Reggel</span></span><input class="fld" type="time" data-c="reggel" value="' + b.reggel + '"></label>' +
+      '<label class="row"><span class="mid"><span class="t">Este</span><span class="s">csak vérnyomáshéten</span></span><input class="fld" type="time" data-c="este" value="' + b.este + '"></label>' +
+      kapcs('ujraszol', b.ujra, 'Ha kimarad, szóljon újra', 'egyszer, egy óra múlva') + '</div>'];
+    if (S.push === 'be') h.push('<button class="btn sec" data-a="proba">Próbaértesítés küldése</button>');
+    const napok = (cim, k) => '<div class="pad" style="gap:10px"><span>' + cim + '</span><span class="dn">' + NR.map((n, i) => '<button data-a="nap" data-k="' + k + '" data-n="' + (i + 1) + '" aria-pressed="' + b[k].includes(i + 1) + '" aria-label="' + cim + ', ' + NAP[i] + '">' + n + '</button>').join('') + '</span></div>';
+    h.push('<h2 class="label">Heti rend</h2><div class="card">' + napok('Súly', 'sulyNapok') + napok('Testzsír', 'zsirNapok') + '</div>');
+    h.push('<h2 class="label">Vérnyomáshét</h2><div class="card plain" role="radiogroup" aria-label="Milyen gyakran legyen vérnyomáshét">' + GYAK.map((g) => '<button class="row" style="min-height:48px" role="radio" aria-checked="' + (g[0] === b.gyakorisag) + '" data-a="gyak" data-n="' + g[0] + '"><span class="mid"><span class="t"' + (g[0] === b.gyakorisag ? ' style="font-weight:600"' : '') + '>' + g[1] + '</span></span><span style="color:var(--accent)">' + (g[0] === b.gyakorisag ? IK.pipa : '') + '</span></button>').join('') +
+      '<label class="row"><span class="mid"><span class="t">Következő hét</span><span class="s">bármelyik napját választhatod</span></span><input class="fld" type="date" data-c="kezdet" value="' + elso + '"></label></div>' +
+      '<p class="note">Hétfőtől vasárnapig, reggel és este két-két mérés. A következők: ' + kov.map(hetNev).join(', ').replace(/\.$/, '') + '.</p>');
+    const mod = document.documentElement.dataset.mod || '';
+    h.push('<h2 class="label">Megjelenés</h2><div class="seg">' + [['', 'Automatikus'], ['vilagos', 'Világos'], ['sotet', 'Sötét']].map((x) => '<button data-a="mod" data-n="' + x[0] + '" aria-pressed="' + (mod === x[0]) + '">' + x[1] + '</button>').join('') + '</div>');
+    h.push('<h2 class="label">Adataim</h2><div class="card plain"><div class="row"><span class="mid"><span class="t">Nem, életkor</span></span><span class="r">' + b.nem + ', ' + eletkor(t) + ' éves</span></div><label class="row"><span class="mid"><span class="t">Magasság (cm)</span></span><input class="fld" style="width:84px" type="number" inputmode="numeric" min="120" max="230" data-c="magassag" value="' + (b.magassag || '') + '"></label></div>');
+    if (/^https:\/\/docs\.google\.com\//.test(S.adat.tablazat || '')) h.push('<p class="note"><a href="' + esc(S.adat.tablazat) + '" target="_blank" rel="noopener">Az adatok helye: a Google-táblázatod</a></p>');
+    return h.join('');
+  }
+
+  function kepLink() {
+    $('tabs').hidden = true;
+    return fej('Mérce') + '<div class="card pad"><p class="txt">Az apphoz a saját linked kell. A táblázatban a <strong>Mérce › Hozzáférési link</strong> menü mutatja. Másold ki, és illeszd be ide:</p><label for="link" class="note">A teljes link</label><textarea id="link" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="linkhiba" class="err" hidden>Ez a link hiányos, legyen benne az api= és a kulcs= rész is.</p><button class="btn" data-a="link">Megnyitás</button></div>';
+  }
+
+  function rajzol() {
+    const app = $('app');
+    if (!CONN) { app.innerHTML = kepLink(); return; }
+    if (!S.adat) {
+      app.innerHTML = fej('Mérce') + '<div class="card pad"><p class="txt">' + (S.gond ? esc(S.gond) : 'Betöltöm az értékeidet…') + '</p>' + (S.gond ? ujLink() : '') + '</div>';
+      return;
+    }
+    const akt = document.activeElement, tartja = akt && akt.dataset && akt.dataset.c;           // nyitott időválasztó alatt nem rajzol újra
+    if (tartja && app.contains(akt)) return;
+    app.innerHTML = S.trend ? kepTrend() : { ma: kepMa, ertekek: kepErtekek, het: kepHet, csengo: kepCsengo }[S.ful]();
+    const tabs = $('tabs');
+    tabs.hidden = false;
+    tabs.innerHTML = [['ma', 'Ma'], ['ertekek', 'Értékek'], ['het', 'Vérnyomás'], ['csengo', 'Emlékeztetők']].map((x) => '<button data-a="ful" data-f="' + x[0] + '"' + (S.ful === x[0] ? ' aria-current="page"' : '') + '>' + IK[x[0]] + x[1] + '</button>').join('');
+  }
+
+  /* ---------------- Beírás ---------------- */
+
+  const szam = (s) => { const n = parseFloat(String(s).replace(',', '.')); return isFinite(n) ? n : null; };
+  function beirNyit(t, d, napszak, kar) {
+    const o = most(), b = { t: t, d: d, on: 0, uj: true, mikor: false, hiba: '' };
+    if (t === 'suly') {
+      const r = sulyNapon(d) || {};
+      b.v = [r.suly != null ? kerek(r.suly, 1) : '', r.zsir != null ? kerek(r.zsir, 1) : ''];
+      b.ido = r.ido || ''; b.van = r.suly != null || r.zsir != null;
+      b.on = b.v[0] && !b.v[1] ? 1 : 0;
+    } else {
+      b.napszak = napszak || (o < '11:00' ? 'Reggel' : o >= '18:00' ? 'Este' : 'Napközben');
+      b.kar = kar || 'Bal';
+      vernyomasBe(b);
+    }
+    S.beir = b;
+    $('toast').className = ''; $('toast').textContent = '';
+    rajzolBeir();
+  }
+  function vernyomasBe(b) {
+    const r = vernyomasKor(b.d, b.napszak, b.kar), m = r ? r.meresek : [];
+    b.v = [0, 1].reduce((k, i) => k.concat([0, 1, 2].map((j) => (m[i] && m[i][j] != null && m[i][j] !== '' ? String(m[i][j]) : ''))), []);
+    b.ido = r ? r.ido : ''; b.van = !!r; b.uj = true;
+    b.on = Math.max(0, b.v.indexOf(''));
+  }
+  const MEZO = ['Felső', 'Alsó', 'Pulzus'];
+
+  function rajzolBeir() {
+    const b = S.beir, el = $('entry');
+    if (!b) { el.innerHTML = ''; document.body.style.overflow = ''; return; }
+    document.body.style.overflow = 'hidden';
+    const regi = el.querySelector('.body'), gorg = regi ? regi.scrollTop : 0;
+    const cell = (i, l, al) => '<button class="cell" data-a="mezo" data-i="' + i + '" aria-pressed="' + (b.on === i) + '" aria-label="' + l + ': ' + (b.v[i] || 'üres') + '"><span class="l">' + l + '</span><span class="v' + (b.v[i] ? '' : ' e') + '">' + (b.v[i] || '–') + '</span>' + (al ? '<small>' + al + '</small>' : '') + '</button>';
+    let h = '';
+    const idopont = mikor(b.d) + (b.t === 'vernyomas' ? ', ' + b.napszak.toLowerCase() : '');
+    if (b.mikor) h += '<div class="card when"><label class="between" style="align-items:center">Nap<input class="fld" type="date" data-c="beirnap" max="' + ma() + '" value="' + b.d + '"></label>' + (b.t === 'vernyomas' ? '<div class="seg">' + ['Reggel', 'Napközben', 'Este'].map((n) => '<button data-a="napszak" data-n="' + n + '" aria-pressed="' + (b.napszak === n) + '">' + n + '</button>').join('') + '</div>' : '') + '</div>';
+    if (b.t === 'suly') {
+      const e = (mi) => { const o = utolso(S.adat.suly, (x) => x[mi] != null && x.datum < b.d); return o ? 'múltkor ' + kerek(o[mi], 1) : ''; };
+      h += '<div class="card mini"><div class="cells">' + cell(0, 'Súly (kg)', e('suly')) + cell(1, 'Testzsír (%)', e('zsir')) + '</div></div>';
+      const sk = (cim, mi, x) => (skala(mi, b.d) ? '<div class="card mini"><div class="between"><span>' + cim + '</span>' + (x == null ? '<span class="dev none">írd be az értéket</span>' : dev(mi, x, b.d)) + '</div><div style="padding:0 4px">' + savok(mi, x, b.d, true) + '</div></div>' : '');
+      h += sk('Súly', 'suly', szam(b.v[0])) + sk('Testzsír', 'zsir', szam(b.v[1]));
+    } else {
+      h += '<div class="seg">' + ['Bal', 'Jobb'].map((k) => '<button data-a="kar" data-n="' + k + '" aria-pressed="' + (b.kar === k) + '">' + k + ' kar</button>').join('') + '</div>';
+      h += [0, 1].map((r) => '<div class="card mini"><div class="between"><b style="font-weight:600">' + (r + 1) + '. mérés</b><span style="color:var(--muted)">' + (r ? 'várj előtte 1–2 percet' : '') + '</span></div><div class="cells">' + MEZO.map((l, i) => cell(r * 3 + i, l)).join('') + '</div></div>').join('');
+      const m = meresek(b.v), a = m.length && atlag([{ meresek: m }]);
+      h += '<p class="txt" style="padding:0 6px">' + (a ? (m.length > 1 ? 'A két mérés átlaga: ' : 'Eddig: ') + '<strong>' + a.f + '/' + a.a + '</strong>' + (a.p ? ', pulzus ' + a.p : '') : 'A két mérés átlagát mutatja majd az app.') + '</p>';
+    }
+    if (b.hiba) h += '<p class="err" role="alert">' + b.hiba + '</p>';
+    if (b.van) h += '<button class="btn del" data-a="torol">Mérés törlése</button>';
+    el.innerHTML = '<div class="entry" role="dialog" aria-modal="true" aria-label="' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '"><div class="top"><button class="round" data-a="bezar" aria-label="Bezárás">' + IK.x + '</button><button class="ttl" data-a="mikor" aria-expanded="' + b.mikor + '"><b>' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '</b><span>' + idopont + IK.le + '</span></button><span></span></div><div class="body">' + h + '</div>' +
+      '<div class="foot"><button class="btn" data-a="ment">Mentés</button></div><div class="keys"><div>' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', b.t === 'suly' ? ',' : '', '0', '<'].map((k) => (k ? '<button class="' + (k === '<' || k === ',' ? 'fn' : '') + '" data-a="gomb" data-k="' + (k === '<' ? 'torol' : k) + '" aria-label="' + (k === '<' ? 'Törlés' : k === ',' ? 'Tizedesvessző' : k) + '">' + (k === '<' ? IK.torol : k) + '</button>' : '<span></span>')).join('') + '</div></div></div>';
+    el.querySelector('.body').scrollTop = gorg;
+  }
+
+  const meresek = (v) => [0, 3].map((i) => [szam(v[i]), szam(v[i + 1]), szam(v[i + 2])]).filter((m) => m[0] != null && m[1] != null);
+
+  function gomb(k) {
+    const b = S.beir, i = b.on;
+    b.hiba = '';
+    let v = b.v[i];
+    if (k === 'torol') { b.v[i] = v.slice(0, -1); b.uj = false; rajzolBeir(); return; }
+    if (b.uj) v = '';
+    let kesz = false;
+    if (b.t === 'suly') {
+      const egesz = (x) => x.length >= (i === 0 && /^[12]/.test(x) ? 3 : 2);       // a vesszőt magától beteszi: 805 → 80,5
+      if (k === ',') { if (v && !v.includes(',')) v += ','; }
+      else if (v.includes(',')) { if (v.split(',')[1].length < 1) v += k; }
+      else v = v && egesz(v) ? v + ',' + k : v === '0' ? k : v + k;
+      kesz = /,\d$/.test(v) && i === 0 && !b.v[1];
+    } else {
+      const tele = (x) => x.length >= (/^[12]/.test(x) ? 3 : 2);
+      if (k === ',' || (!v && k === '0')) return;
+      if (!v || !tele(v)) v += k;
+      kesz = tele(v) && i < 5;
+    }
+    b.v[i] = v;
+    b.uj = false;
+    if (kesz) { b.on = i + 1; b.uj = true; }
+    rajzolBeir();
+  }
+
+  function ment() {
+    const b = S.beir, ido = b.ido || (b.d === ma() ? most() : ''), hibas = (s) => { b.hiba = s; rajzolBeir(); $('entry').querySelector('.err').scrollIntoView({ block: 'nearest' }); };
+    if (b.t === 'suly') {
+      const s = szam(b.v[0]), z = szam(b.v[1]);
+      if (s == null && z == null) return hibas('Írd be a súlyt vagy a testzsírt.');
+      if (s != null && (s < 30 || s > 300)) return hibas('A súly 30 és 300 kg között lehet.');
+      if (z != null && (z < 3 || z > 70)) return hibas('A testzsír 3 és 70% között lehet.');
+      if (b.regi) modosit('torles', ['suly', b.regi]);
+      modosit('sulyMentes', [{ datum: b.d, ido: ido, suly: s, zsir: z }]);
+    } else {
+      const m = meresek(b.v);
+      if (!m.length) return hibas('Írd be a felső és az alsó értéket.');
+      if (b.v.slice(3).some(Boolean) && m.length < 2 && meresek(b.v.slice(0, 3).concat('', '', '')).length) return hibas('A 2. mérésnél a felső és az alsó érték is kell.');
+      if (m.some((x) => x[0] <= x[1])) return hibas('A felső érték legyen nagyobb az alsónál.');
+      if (m.some((x) => x[0] < 60 || x[0] > 260 || x[1] < 30 || x[1] > 160 || (x[2] != null && (x[2] < 30 || x[2] > 220)))) return hibas('Valamelyik szám szokatlan, nézd meg újra.');
+      modosit('vernyomasMentes', [{ datum: b.d, napszak: b.napszak, ido: ido, kar: b.kar, meresek: m }]);
+      const a = atlag([{ meresek: m }]);
+      if (a.f >= 180 || a.a >= 110) figyelmeztet(a);
+    }
+    S.beir = null;
+    rajzolBeir();
+    uzen('Beírva.');
+  }
+
+  function figyelmeztet(a) {
+    parbeszed('<h2>Ez nagyon magas érték: ' + a.f + '/' + a.a + '</h2><p class="txt">Pihenj 5 percet, és mérd újra. Ha így marad, még ma hívj orvost.</p><p class="txt"><strong>Azonnal hívd a 112-t</strong>, ha mellkasi fájdalmad, légszomjad, zsibbadásod vagy gyengeséged van, vagy látás- vagy beszédzavarod.</p><a class="btn" href="tel:112">112 hívása</a><button class="btn sec" data-a="dlgbe">Értem</button>');
+  }
+  function parbeszed(h) { $('dlg').innerHTML = h ? '<div class="dlg" role="alertdialog" aria-modal="true"><div>' + h + '</div></div>' : ''; if (h) { const f = $('dlg').querySelector('button, a'); if (f) f.focus(); } }
+
+  let toastOra;
+  function uzen(s, rossz) {
+    const t = $('toast');
+    t.className = 'toast' + (rossz ? ' bad' : ''); t.textContent = s;
+    clearTimeout(toastOra);
+    toastOra = setTimeout(() => { t.className = ''; t.textContent = ''; }, rossz ? 6000 : 1800);
+  }
+
+  /* ---------------- Értesítés ---------------- */
+
+  const onallo = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+
+  async function pushAllapot() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { S.push = ios && !onallo() ? 'fokepernyo' : 'nincs'; return; }
+    if (Notification.permission === 'denied') { S.push = 'tiltva'; return; }
+    try {
+      const r = await navigator.serviceWorker.ready, f = await r.pushManager.getSubscription();
+      const mentve = olvas(TAR.push, {});
+      S.push = f && mentve.be ? 'be' : 'ki';
+      // Ha közben új kulcs vagy új cím készült, magától újra feliratkozik.
+      if (S.push === 'be' && S.adat && (mentve.vegpont !== f.endpoint || mentve.vapid !== S.adat.vapid)) await feliratkozas(r, f);
+    } catch (e) { if (S.push === 'ismeretlen') S.push = 'ki'; }
+  }
+  async function feliratkozas(r, regi) {
+    if (regi && olvas(TAR.push, {}).vapid !== S.adat.vapid) { await regi.unsubscribe(); regi = null; }
+    const f = regi || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(S.adat.vapid) });
+    await hivas('feliratkozas', [f.endpoint]);
+    ir(TAR.push, { be: true, vegpont: f.endpoint, vapid: S.adat.vapid });
+    S.push = 'be';
+  }
+  async function pushBe() {
+    if (S.push === 'nincs') return uzen('Ez a böngésző nem tud értesítést fogadni.', true);
+    if (S.push === 'fokepernyo') return uzen('Előbb tedd az appot a főképernyőre, és onnan nyisd meg.', true);
+    try {
+      const e = await Notification.requestPermission();
+      if (e !== 'granted') { S.push = e === 'denied' ? 'tiltva' : 'ki'; rajzol(); return uzen('Az értesítést a telefon Beállítások › Értesítések › Mérce menüjében engedélyezheted.', true); }
+      const r = await navigator.serviceWorker.ready;
+      await feliratkozas(r, await r.pushManager.getSubscription());
+      await ertesitoAdat();
+      rajzol(); uzen('Az értesítés be van kapcsolva.');
+    } catch (h) { rajzol(); uzen('Nem sikerült bekapcsolni: ' + h.message, true); }
+  }
+  async function pushKi() {
+    try {
+      const r = await navigator.serviceWorker.ready, f = await r.pushManager.getSubscription();
+      if (f) { await hivas('leiratkozas', [f.endpoint]); await f.unsubscribe(); }
+      ir(TAR.push, {}); S.push = 'ki'; rajzol();
+    } catch (h) { uzen('Nem sikerült kikapcsolni: ' + h.message, true); }
+  }
+  async function proba() {
+    uzen('Küldöm…');
+    try { await hivas('proba', [olvas(TAR.push, {}).vegpont]); uzen('Elküldve. Pár másodpercen belül megjön.'); } catch (h) { uzen(h.message, true); }
+  }
+  /* Az értesítés szövegét a telefon rakja össze ebből, így az Apple szerverén semmi nem megy át. */
+  async function ertesitoAdat() {
+    if (!S.adat || !('caches' in window)) return;
+    const d = ma(), b = B();
+    const adat = { url: location.href.split('#')[0], sulyNapok: b.sulyNapok, zsirNapok: b.zsirNapok, kezdet: b.kezdet, gyakorisag: b.gyakorisag, datum: d, kesz: teendok(d).filter((t) => t.kesz).map((t) => t.napszak + t.tipus) };
+    try { await (await caches.open('merce-adat')).put('ertesites.json', new Response(JSON.stringify(adat), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
+    if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  }
+
+  /* ---------------- PDF az orvosnak ----------------
+   * Egy A4-es oldal: vászonra rajzolva, képként egy egyszerű PDF-be téve. Így az ékezetek is biztosan jók.
+   */
+  function pdfVaszon(h) {
+    const r = hetRekordok(h), kar = hetKar(r), l = r.filter((o) => o.kar === kar), a = atlag(l), b = B(), W = 1654, H = 2339, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d'), F = '-apple-system, "Helvetica Neue", Arial, sans-serif', bal = 140, jobb = W - 140;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const ir_ = (s, x, y, m, v, sz, i) => { g.font = (v || 400) + ' ' + m + 'px ' + F; g.fillStyle = sz || '#1C1C1E'; g.textAlign = i || 'left'; g.fillText(s, x, y); };
+    const vonal = (y, sz) => { g.fillStyle = sz || '#D5D5DB'; g.fillRect(bal, y, jobb - bal, 2); };
+    ir_('Otthoni vérnyomásmérés', bal, 190, 60, 700);
+    ir_(h.slice(0, 4) + '. ' + hetNev(h).replace(/\u2060/g, '').replace(/\u00a0/g, ' '), bal, 250, 34, 400, '#5C5C63');
+    ir_(nagy(b.nem) + ', született ' + b.szuletes.replace(/-/g, '. ') + '.' + (b.magassag ? ', ' + b.magassag + ' cm' : ''), jobb, 190, 32, 400, '#1C1C1E', 'right');
+    const s = utolso(S.adat.suly, (o) => o.suly != null && o.datum <= plusz(h, 6));
+    if (s) ir_('Súly: ' + kerek(s.suly, 1) + ' kg (' + rovid(s.datum) + ')', jobb, 240, 32, 400, '#5C5C63', 'right');
+    vonal(300);
+    [['Átlag', a], ['Reggel', atlag(l.filter((o) => o.napszak === 'Reggel'))], ['Este', atlag(l.filter((o) => o.napszak === 'Este'))]].forEach((x, i) => {
+      const px = bal + i * 470;
+      ir_(x[0], px, 372, 32, 400, '#5C5C63');
+      ir_(x[1] ? x[1].f + '/' + x[1].a : '–', px, 450, i ? 60 : 72, 700);
+      if (x[1]) ir_((x[1].p ? 'pulzus ' + x[1].p + ', ' : '') + x[1].db + ' mérés', px, 500, 30, 400, '#5C5C63');
+    });
+    const o = [850, 1020, 1300, jobb];                                                // az oszlopok jobb széle
+    ir_('Időpont', bal, 610, 30, 600, '#5C5C63');
+    ['1. mérés', 'pulzus', '2. mérés', 'pulzus'].forEach((t, i) => ir_(t, o[i], 610, 30, 600, '#5C5C63', 'right'));
+    vonal(634, '#8E8E95');
+    let y = 690;
+    r.forEach((m) => {
+      ir_(NR[hn(m.datum) - 1] + ', ' + rovid(m.datum) + ' ' + m.napszak.toLowerCase() + (m.ido ? ' ' + ora(m.ido) : '') + (m.kar !== kar ? ', ' + m.kar.toLowerCase() + ' kar' : ''), bal, y, 32);
+      m.meresek.forEach((x, i) => { ir_(x[0] + '/' + x[1], o[i * 2], y, 32, 600, '#1C1C1E', 'right'); ir_(x[2] ? String(x[2]) : '–', o[i * 2 + 1], y, 32, 400, '#1C1C1E', 'right'); });
+      vonal(y + 24); y += 82;
+    });
+    y += 20;
+    ['Mérés: ' + kar.toLowerCase() + ' kar, saját, otthoni készülékkel, hgmm-ben. Ülve, 5 perc nyugalom után, két mérés között 1–2 perc szünet.',
+      'Az átlag a ' + kar.toLowerCase() + ' karon mért értékek egyszerű átlaga. Otthoni mérésnél a magas vérnyomás határa 135/85 (ESC 2024).', karok(r)].filter(Boolean).forEach((t) => {
+      let sor = '';
+      g.font = '400 28px ' + F;
+      t.split(' ').forEach((w) => { if (g.measureText(sor + w).width > jobb - bal) { ir_(sor, bal, y, 28, 400, '#5C5C63'); y += 40; sor = ''; } sor += w + ' '; g.font = '400 28px ' + F; });
+      ir_(sor, bal, y, 28, 400, '#5C5C63'); y += 52;
+    });
+    return c;
+  }
+  function pdfFajl(c) {
+    const kep = atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]), re = [], tartalom = 'q 595.28 0 0 841.89 0 0 cm /K Do Q';
+    let ki = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+    ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</K 4 0 R>>>>/Contents 5 0 R>>',
+      '<</Type/XObject/Subtype/Image/Width ' + c.width + '/Height ' + c.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + kep.length + '>>\nstream\n' + kep + '\nendstream',
+      '<</Length ' + tartalom.length + '>>\nstream\n' + tartalom + '\nendstream'].forEach((o, i) => { re.push(ki.length); ki += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    const x = ki.length;
+    ki += 'xref\n0 6\n0000000000 65535 f \n' + re.map((n) => ('0000000000' + n).slice(-10) + ' 00000 n \n').join('') + 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF';
+    return new Blob([Uint8Array.from(ki, (z) => z.charCodeAt(0) & 255)], { type: 'application/pdf' });
+  }
+  function pdf(h) {
+    const blob = pdfFajl(pdfVaszon(h)), nev = 'vernyomas-' + h + '.pdf', f = new File([blob], nev, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch((e) => { if (e.name !== 'AbortError') uzen('Nem sikerült megosztani.', true); }); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nev; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  /* ---------------- Események ---------------- */
+
+  const beall = (o) => modosit('beallitasMentes', [o]);
+  const MUV = {
+    ful: (e) => { S.ful = e.f; S.trend = null; S.het = null; rajzol(); scrollTo(0, 0); },
+    trend: (e) => { S.trend = e.m; S.pont = {}; rajzol(); scrollTo(0, 0); },
+    vissza: () => { S.trend = null; rajzol(); scrollTo(0, 0); },
+    tav: (e) => { S.tav = Number(e.n); S.pont = {}; rajzol(); },
+    het: (e) => { S.het = e.h; rajzol(); },
+    beir: (e) => beirNyit(e.t, e.d, e.n, e.k),
+    mezo: (e) => { S.beir.on = Number(e.i); S.beir.uj = true; rajzolBeir(); },
+    gomb: (e) => gomb(e.k),
+    kar: (e) => { const b = S.beir, v = b.v, volt = b.van; b.kar = e.n; if (volt || vernyomasKor(b.d, b.napszak, b.kar)) vernyomasBe(b); else b.v = v; rajzolBeir(); },
+    napszak: (e) => { const b = S.beir, v = b.v, volt = b.van; b.napszak = e.n; if (volt || vernyomasKor(b.d, b.napszak, b.kar)) vernyomasBe(b); else b.v = v; rajzolBeir(); },
+    mikor: () => { S.beir.mikor = !S.beir.mikor; rajzolBeir(); },
+    bezar: () => { S.beir = null; rajzolBeir(); rajzol(); },
+    ment: ment,
+    torol: () => parbeszed('<h2>Törlöd ezt a mérést?</h2><p class="txt">A táblázatból is kikerül, és nem hozható vissza.</p><button class="btn del" data-a="torolbiztos">Törlés</button><button class="btn sec" data-a="dlgbe">Mégse</button>'),
+    torolbiztos: () => { const b = S.beir; parbeszed(''); S.beir = null; rajzolBeir(); modosit('torles', [b.t, b.t === 'suly' ? { datum: b.d } : { datum: b.d, napszak: b.napszak, kar: b.kar }]); uzen('Törölve.'); },
+    dlgbe: () => parbeszed(''),
+    ujra: () => { S.gond = ''; rajzol(); kuld(); },
+    ujlink: () => { CONN = null; rajzol(); scrollTo(0, 0); },
+    pushbe: pushBe, pushvalt: () => (S.push === 'be' ? pushKi() : pushBe()), proba: proba,
+    mod: (e) => { if (e.n) document.documentElement.dataset.mod = e.n; else delete document.documentElement.dataset.mod; ir('merce_mod', e.n); allapotsor(); rajzol(); },
+    ujraszol: () => beall({ ujra: !B().ujra }),
+    nap: (e) => { const n = Number(e.n), l = B()[e.k]; beall({ [e.k]: l.includes(n) ? l.filter((x) => x !== n) : l.concat(n).sort() }); },
+    gyak: (e) => {
+      // A legutóbbi (vagy épp tartó) vérnyomáshéthez képest számol tovább.
+      const b = B(), m = hetfo(ma()), uj = Number(e.n), n = Math.floor((ssz(m) - ssz(b.kezdet)) / 7 / b.gyakorisag);
+      if (uj !== b.gyakorisag) beall({ gyakorisag: uj, kezdet: n >= 0 ? plusz(b.kezdet, n * b.gyakorisag * 7) : b.kezdet });
+    },
+    pdf: (e) => pdf(e.h),
+    link: () => { const c = kapcsolat($('link').value); if (!c || !/kulcs=/.test($('link').value)) { $('linkhiba').hidden = false; return; } CONN = c; S.gond = ''; rajzol(); indul(); }
+  };
+  document.addEventListener('click', (ev) => { const el = ev.target.closest('[data-a]'); if (el && !el.disabled) MUV[el.dataset.a](el.dataset); });
+  document.addEventListener('change', (ev) => {
+    const el = ev.target, k = el.dataset && el.dataset.c, v = el.value;
+    if (!k) return;
+    if (k === 'beirnap') { if (v && v <= ma()) { const b = S.beir, regi = b.v, volt = b.van; b.d = v; if (b.t === 'suly') { if (volt || sulyNapon(v)) { beirNyit('suly', v); S.beir.mikor = true; } } else if (volt || vernyomasKor(v, b.napszak, b.kar)) vernyomasBe(b); else b.v = regi; } rajzolBeir(); return; }
+    if ((k === 'reggel' || k === 'este') && v && v !== B()[k]) beall({ [k]: v });
+    if (k === 'kezdet' && v) { if (hetfo(v) < hetfo(ma())) uzen('Mai vagy későbbi napot válassz.', true); else beall({ kezdet: hetfo(v) }); }
+    if (k === 'magassag') { const n = Number(v); if (n >= 120 && n <= 230) beall({ magassag: n }); else uzen('A magasság 120 és 230 cm között lehet.', true); }
+  });
+  document.addEventListener('focusout', (ev) => { if (ev.target.dataset && ev.target.dataset.c && !S.beir) setTimeout(rajzol, 60); });
+  document.addEventListener('keydown', (ev) => {
+    if (!S.beir || ev.metaKey || ev.ctrlKey || ev.target.tagName === 'INPUT' || $('dlg').innerHTML) return;
+    if (/^\d$/.test(ev.key)) gomb(ev.key); else if (ev.key === ',' || ev.key === '.') gomb(','); else if (ev.key === 'Backspace') gomb('torol'); else if (ev.key === 'Escape') MUV.bezar(); else return;
+    ev.preventDefault();
+  });
+  const grafMozog = (ev) => {
+    const g = ev.target.closest && ev.target.closest('svg.chart');
+    if (!g) return;
+    const r = g.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 322, x = g.dataset.x.split(',').map(Number);
+    let i = 0;
+    x.forEach((v, j) => { if (Math.abs(v - px) < Math.abs(x[i] - px)) i = j; });
+    if (S.pont[g.dataset.g] !== i) { S.pont[g.dataset.g] = i; rajzol(); }
+  };
+  document.addEventListener('pointerdown', grafMozog);
+  document.addEventListener('pointermove', grafMozog);
+
+  /* Az állapotsor színe a választott megjelenéshez. */
+  function allapotsor() {
+    const m = document.documentElement.dataset.mod;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((t) => { t.content = (m ? m === 'sotet' : /dark/.test(t.media)) ? '#090C11' : '#E9EEF3'; });
+  }
+  allapotsor();
+
+  let utoljara = 0;
+  const frissit = () => { if (CONN && document.visibilityState === 'visible' && Date.now() - utoljara > 15000) { utoljara = Date.now(); rajzol(); kuld(); } };
+  document.addEventListener('visibilitychange', frissit);
+  window.addEventListener('online', () => { S.gond = ''; if (CONN) kuld(); });
+
+  async function indul() {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    rajzol();
+    if (!CONN) return;
+    utoljara = Date.now();
+    await kuld();
+    await pushAllapot();
+    rajzol();
+  }
+  if (S.adat) ertesitoAdat();
+  indul();
+})();
+</script>
+</body>
+</html>

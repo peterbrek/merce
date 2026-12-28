@@ -1,0 +1,9 @@
+{
+  "name": "Mérce",
+  "short_name": "Mérce",
+  "lang": "hu",
+  "display": "standalone",
+  "background_color": "#E9EEF3",
+  "theme_color": "#E9EEF3",
+  "icons": [{ "src": "ikon.png", "sizes": "512x512", "type": "image/png" }]
+}
