@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mérce">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#E9EEF3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#090C11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://script.google.com">
@@ -20,42 +20,45 @@
 <title>Mérce</title>
 <script>try { var mod = JSON.parse(localStorage.getItem('merce_mod')); if (mod) document.documentElement.dataset.mod = mod; } catch (e) {}</script>
 <style>
-  /* Színek: a telefon beállítását követi, vagy amit az Emlékeztetők fülön választasz (data-mod). */
+  /* Színek: a telefon beállítását követi, vagy amit az Emlékeztetők fülön választasz (data-mod).
+     Üveg (Liquid Glass) csak a lebegő vezérlőkön van, a tartalom lapos, tömör kártyákon marad. Domború szél (inset árnyék) sehol sincs. */
   :root {
-    color-scheme: light; --blur: blur(15px) saturate(185%);
-    --ground: #E9EEF3; --ink: #16181C; --ink2: #33383F; --muted: #4E545E; --faint: #7E858F; --line: rgba(22, 24, 28, 0.10); --ring: #FFFFFF; --solid: #FFFFFF;
-    --accent: #0057B8; --good: #0B5F6B; --warn: #8F3D00; --error: #A81D12; --teal: #137E8C; --band: rgba(19, 126, 140, 0.17); --soft: rgba(0, 98, 204, 0.13);
-    --card: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54)); --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 10px 30px rgba(24, 45, 60, 0.10);
-    --bar: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.46)); --bar-sh: inset 0 1px 0 #FFFFFF, inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 30px rgba(24, 45, 60, 0.18);
-    --on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 60, 130, 0.12); --field: rgba(96, 108, 124, 0.13); --track: rgba(96, 108, 124, 0.20); --seg-on: rgba(255, 255, 255, 0.92);
-    --pad: linear-gradient(180deg, rgba(172, 184, 200, 0.46), rgba(172, 184, 200, 0.34)); --key: rgba(255, 255, 255, 0.88); --lens: rgba(255, 255, 255, 0.42); --lens-line: rgba(255, 255, 255, 0.98); --lens-sh: 0 2px 7px rgba(16, 30, 40, 0.32), inset 0 1px 1px #FFFFFF;
-    --z-low: linear-gradient(180deg, #D3D8E0, #BAC0CB); --z-good: linear-gradient(180deg, #2A97A6, #117684); --z-mid: linear-gradient(180deg, #F8CF98, #EFB067); --z-high: linear-gradient(180deg, #E88444, #CF5F15);
-    --dlg: rgba(250, 252, 254, 0.94); --toast: rgba(30, 34, 40, 0.88);
+    color-scheme: light;
+    --ground: #F2F2F7; --card: #FFFFFF; --ink: #000000; --ink2: #3C3C43; --muted: #6C6C70; --faint: #8E8E93; --line: rgba(60, 60, 67, 0.18); --ring: #FFFFFF; --press: rgba(60, 60, 67, 0.10);
+    --accent: #0062CC; --fill: #007AFF; --soft: rgba(0, 122, 255, 0.12); --good: #0B5F6B; --warn: #8F3D00; --error: #C9251C; --teal: #137E8C; --band: rgba(19, 126, 140, 0.17);
+    --field: rgba(120, 120, 128, 0.16); --track: rgba(120, 120, 128, 0.20); --seg-on: #FFFFFF; --pad: #D9DBE1; --key: #FFFFFF; --dlg: #FFFFFF; --dim: rgba(0, 0, 0, 0.3);
+    --glass: rgba(255, 255, 255, 0.62); --glass-strong: rgba(255, 255, 255, 0.82); --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.07);
+    --glass-edge: linear-gradient(145deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.35) 32%, rgba(255, 255, 255, 0.25) 62%, rgba(255, 255, 255, 0.95));
+    --lens: rgba(120, 120, 128, 0.18); --fade: rgba(242, 242, 247, 0.92); --fade-0: rgba(242, 242, 247, 0);
+    --drop: rgba(255, 255, 255, 0.55); --drop-line: #FFFFFF; --drop-sh: 0 1px 6px rgba(0, 0, 0, 0.28);
+    --z-low: #C5CAD3; --z-good: #1C8A98; --z-mid: #F4BF7C; --z-high: #DB6A25;
+    --spring: cubic-bezier(0.32, 1.28, 0.6, 1); --ease: cubic-bezier(0.32, 0.72, 0, 1);
   }
   @media (prefers-color-scheme: dark) { :root:not([data-mod="vilagos"]) {
     color-scheme: dark;
-    --ground: #090C11; --ink: #F5F6F8; --ink2: #DADDE2; --muted: #B4BAC4; --faint: #868D98; --line: rgba(255, 255, 255, 0.13); --ring: #1B2028; --solid: #1B2028;
-    --accent: #7ABAFF; --good: #73DAE6; --warn: #FFBC7D; --error: #FF9A90; --teal: #2AA6B6; --band: rgba(69, 195, 210, 0.20); --soft: rgba(122, 186, 255, 0.20);
-    --card: linear-gradient(180deg, rgba(74, 82, 95, 0.46), rgba(40, 46, 56, 0.50)); --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 34px rgba(0, 0, 0, 0.42);
-    --bar: linear-gradient(180deg, rgba(92, 101, 115, 0.54), rgba(46, 52, 62, 0.58)); --bar-sh: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 12px 34px rgba(0, 0, 0, 0.5);
-    --on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.28); --field: rgba(190, 204, 224, 0.15); --track: rgba(190, 204, 224, 0.20); --seg-on: rgba(255, 255, 255, 0.24);
-    --pad: rgba(70, 78, 90, 0.40); --key: rgba(200, 212, 230, 0.20); --lens: rgba(255, 255, 255, 0.22); --lens-line: rgba(255, 255, 255, 0.75); --lens-sh: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.7);
-    --z-low: linear-gradient(180deg, #626873, #4B505A); --z-good: linear-gradient(180deg, #45C3D2, #2196A6); --z-mid: linear-gradient(180deg, #E2AA5E, #C28435); --z-high: linear-gradient(180deg, #F78B4C, #DB5F20);
-    --dlg: rgba(34, 39, 48, 0.95); --toast: rgba(72, 79, 91, 0.92);
+    --ground: #000000; --card: #1C1C1E; --ink: #FFFFFF; --ink2: #D1D1D6; --muted: #A1A1A8; --faint: #8E8E93; --line: rgba(120, 120, 128, 0.36); --ring: #1C1C1E; --press: rgba(255, 255, 255, 0.09);
+    --accent: #409CFF; --fill: #0A84FF; --soft: rgba(10, 132, 255, 0.24); --good: #73DAE6; --warn: #FFBC7D; --error: #FF6961; --teal: #2AA6B6; --band: rgba(69, 195, 210, 0.20);
+    --field: rgba(120, 120, 128, 0.32); --track: rgba(120, 120, 128, 0.36); --seg-on: #636366; --pad: #1C1C1E; --key: #48484A; --dlg: #2C2C2E; --dim: rgba(0, 0, 0, 0.55);
+    --glass: rgba(44, 44, 48, 0.62); --glass-strong: rgba(50, 50, 54, 0.86); --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --glass-edge: linear-gradient(145deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 32%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.28));
+    --lens: rgba(255, 255, 255, 0.14); --fade: rgba(0, 0, 0, 0.88); --fade-0: rgba(0, 0, 0, 0);
+    --drop: rgba(255, 255, 255, 0.24); --drop-line: rgba(255, 255, 255, 0.75); --drop-sh: 0 1px 7px rgba(0, 0, 0, 0.6);
+    --z-low: #5A606B; --z-good: #33ACBC; --z-mid: #D29A4C; --z-high: #E87539;
   } }
   :root[data-mod="sotet"] {
     color-scheme: dark;
-    --ground: #090C11; --ink: #F5F6F8; --ink2: #DADDE2; --muted: #B4BAC4; --faint: #868D98; --line: rgba(255, 255, 255, 0.13); --ring: #1B2028; --solid: #1B2028;
-    --accent: #7ABAFF; --good: #73DAE6; --warn: #FFBC7D; --error: #FF9A90; --teal: #2AA6B6; --band: rgba(69, 195, 210, 0.20); --soft: rgba(122, 186, 255, 0.20);
-    --card: linear-gradient(180deg, rgba(74, 82, 95, 0.46), rgba(40, 46, 56, 0.50)); --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 34px rgba(0, 0, 0, 0.42);
-    --bar: linear-gradient(180deg, rgba(92, 101, 115, 0.54), rgba(46, 52, 62, 0.58)); --bar-sh: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 12px 34px rgba(0, 0, 0, 0.5);
-    --on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.28); --field: rgba(190, 204, 224, 0.15); --track: rgba(190, 204, 224, 0.20); --seg-on: rgba(255, 255, 255, 0.24);
-    --pad: rgba(70, 78, 90, 0.40); --key: rgba(200, 212, 230, 0.20); --lens: rgba(255, 255, 255, 0.22); --lens-line: rgba(255, 255, 255, 0.75); --lens-sh: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.7);
-    --z-low: linear-gradient(180deg, #626873, #4B505A); --z-good: linear-gradient(180deg, #45C3D2, #2196A6); --z-mid: linear-gradient(180deg, #E2AA5E, #C28435); --z-high: linear-gradient(180deg, #F78B4C, #DB5F20);
-    --dlg: rgba(34, 39, 48, 0.95); --toast: rgba(72, 79, 91, 0.92);
+    --ground: #000000; --card: #1C1C1E; --ink: #FFFFFF; --ink2: #D1D1D6; --muted: #A1A1A8; --faint: #8E8E93; --line: rgba(120, 120, 128, 0.36); --ring: #1C1C1E; --press: rgba(255, 255, 255, 0.09);
+    --accent: #409CFF; --fill: #0A84FF; --soft: rgba(10, 132, 255, 0.24); --good: #73DAE6; --warn: #FFBC7D; --error: #FF6961; --teal: #2AA6B6; --band: rgba(69, 195, 210, 0.20);
+    --field: rgba(120, 120, 128, 0.32); --track: rgba(120, 120, 128, 0.36); --seg-on: #636366; --pad: #1C1C1E; --key: #48484A; --dlg: #2C2C2E; --dim: rgba(0, 0, 0, 0.55);
+    --glass: rgba(44, 44, 48, 0.62); --glass-strong: rgba(50, 50, 54, 0.86); --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --glass-edge: linear-gradient(145deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 32%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.28));
+    --lens: rgba(255, 255, 255, 0.14); --fade: rgba(0, 0, 0, 0.88); --fade-0: rgba(0, 0, 0, 0);
+    --drop: rgba(255, 255, 255, 0.24); --drop-line: rgba(255, 255, 255, 0.75); --drop-sh: 0 1px 7px rgba(0, 0, 0, 0.6);
+    --z-low: #5A606B; --z-good: #33ACBC; --z-mid: #D29A4C; --z-high: #E87539;
   }
-  /* Ha a telefonon csökkentett átlátszóság van beállítva: tömör felületek. */
-  @media (prefers-reduced-transparency: reduce) { :root, :root[data-mod] { --card: var(--solid) !important; --bar: var(--solid) !important; --dlg: var(--solid) !important; --blur: none !important; } }
+  /* Csökkentett átlátszóságnál vagy nagyobb kontrasztnál tömör felületek. */
+  @media (prefers-reduced-transparency: reduce) { :root, :root[data-mod] { --glass: var(--card) !important; --glass-strong: var(--card) !important; } }
+  @media (prefers-contrast: more) { :root, :root[data-mod] { --glass: var(--card) !important; --glass-strong: var(--card) !important; --muted: var(--ink) !important; --faint: var(--ink2) !important; } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; background: var(--ground); }
   body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.35 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
@@ -64,29 +67,38 @@
   h1, h2, p { margin: 0; }
   [hidden] { display: none !important; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; min-height: 100vh; padding: calc(16px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+  /* Üveg felület: homályosítás és vékony, a fényt megtörő perem */
+  .glass { background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); }
+  .glass::before {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 1px; border-radius: inherit; background: var(--glass-edge); pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; min-height: 100vh; padding: calc(28px + env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
   .strip { position: fixed; top: 0; left: 0; right: 0; height: 11px; z-index: 99; pointer-events: none; background-color: var(--ground); -webkit-background-clip: text; background-clip: text; }
   .head { padding: 0 4px; }
   .head h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.4px; }
   .head .sup { font-size: 15px; font-weight: 500; color: var(--muted); }
   .label { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0; margin-bottom: -8px; font-size: 15px; font-weight: 600; color: var(--muted); }
-  .label .ido { margin: -4px -8px -4px 0; padding: 4px 11px; border-radius: 14px; color: var(--ink); background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .label .ido { margin: -4px -8px -4px 0; padding: 4px 11px; border-radius: 14px; color: var(--ink); background: var(--field); }
   h2.label { display: block; }
-  .card { background: var(--card); border-radius: 26px; box-shadow: var(--card-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .card { background: var(--card); border-radius: 26px; overflow: hidden; }
+  button.row:active { background: var(--press); }
+  .tap:active { background: linear-gradient(var(--press), var(--press)), var(--card); }
   .pad { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
   .note { padding: 0 18px; margin-top: -8px; font-size: 13px; line-height: 18px; color: var(--muted); }
   .card .note { padding: 0; margin: 0; }
   .txt { font-size: 15px; line-height: 21px; color: var(--ink2); }
-  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 8px 18px; border-radius: 25px; background: linear-gradient(180deg, #1470DC, #0056BC); color: #FFFFFF; font-weight: 600; text-decoration: none; text-align: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 8px 22px rgba(0, 86, 188, 0.28); }
-  .btn.sec { background: var(--bar); color: var(--accent); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
-  .card .btn.sec, .dlg .btn.sec { background: var(--soft); box-shadow: var(--on-sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .btn.del { background: transparent; color: var(--error); box-shadow: none; }
-  .btn:active, .round:active { filter: brightness(1.08); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 8px 18px; border-radius: 25px; background: var(--fill); color: #FFFFFF; font-weight: 600; text-decoration: none; text-align: center; transition: transform 260ms var(--spring); }
+  .btn.sec { background: var(--card); color: var(--accent); }
+  .card .btn.sec, .dlg .btn.sec { background: var(--soft); }
+  .btn.del { background: transparent; color: var(--error); }
+  .btn:active { transform: scale(1.03); }
   .btn:disabled { opacity: 0.45; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row { width: 100%; min-height: 60px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
   .row + .row, .todo + .row, .row + .todo, .todo + .todo { position: relative; }
-  .row + .row::before, .todo + .row::before, .row + .todo::before, .todo + .todo::before { content: ''; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--line); }
+  .row + .row::before, .todo + .row::before, .row + .todo::before, .todo + .todo::before { content: ''; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--line); transform: scaleY(0.5); transform-origin: 0 0; }
   .plain .row + .row::before { left: 18px; right: 18px; }
   .plain .row { padding: 10px 18px; }
   .row .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -110,7 +122,7 @@
   .bar { position: relative; height: 26px; }
   .bar .z { position: absolute; left: 0; right: 0; top: 7px; height: 12px; border-radius: 6px; overflow: hidden; display: flex; gap: 2px; }
   /* A jelölő üvegcsepp: átlátszik rajta a sáv, a közepén vékony vonal mutatja a pontos helyet. */
-  .bar .m, .legend i.mk { position: absolute; top: -2px; width: 20px; height: 30px; margin-left: -10px; border-radius: 10px; border: 1px solid var(--lens-line); background: var(--lens); box-shadow: var(--lens-sh); -webkit-backdrop-filter: blur(1px) saturate(170%) brightness(1.08); backdrop-filter: blur(1px) saturate(170%) brightness(1.08); transition: left 0.2s ease; }
+  .bar .m, .legend i.mk { position: absolute; top: -2px; width: 20px; height: 30px; margin-left: -10px; border-radius: 10px; border: 1px solid var(--drop-line); background: var(--drop); box-shadow: var(--drop-sh); -webkit-backdrop-filter: blur(1px) saturate(170%) brightness(1.08); backdrop-filter: blur(1px) saturate(170%) brightness(1.08); }
   .bar .m::after, .legend i.mk::after { content: ''; position: absolute; left: 7px; top: 6px; width: 4px; height: 16px; border-radius: 2px; background: var(--ink); }
   .ticks { position: relative; height: 16px; font-size: 12px; line-height: 16px; color: var(--muted); }
   .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
@@ -121,13 +133,14 @@
   .legend i.mk { position: relative; top: 0; margin: 0; width: 16px; height: 22px; border-radius: 8px; }
   .legend i.mk::after { left: 5px; top: 4px; height: 12px; }
   .tap { width: 100%; text-align: left; }
-  .round { width: 44px; height: 44px; flex: none; border-radius: 22px; background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; }
-  .round:disabled svg { opacity: 0.35; }
-  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 23px; background: var(--field); }
-  .wrap > .seg, .entry .body > .seg { background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
-  .seg button { min-height: 40px; padding: 4px 6px; border-radius: 20px; font-size: 15px; font-weight: 600; }
-  .seg button[aria-pressed="true"] { background: var(--seg-on); box-shadow: 0 2px 8px rgba(16, 30, 40, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-  .wrap > .seg button[aria-pressed="true"], .entry .body > .seg button[aria-pressed="true"] { background: var(--soft); color: var(--accent); box-shadow: var(--on-sh); }
+  .round { position: relative; width: 44px; height: 44px; flex: none; border-radius: 22px; display: flex; align-items: center; justify-content: center; transition: transform 260ms var(--spring); }
+  .round:active { transform: scale(1.07); }
+  .round:disabled { transform: none; } .round:disabled svg { opacity: 0.35; }
+  /* Választó: a kijelölést egy csúszó lencse mutatja (--i: hányadik, --n: hány van) */
+  .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; border-radius: 23px; background: var(--field); }
+  .seg button { position: relative; min-height: 40px; padding: 4px 6px; border-radius: 20px; font-size: 15px; font-weight: 500; }
+  .seg button[aria-pressed="true"] { font-weight: 600; }
+  .seg .lens { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 20px; background: var(--seg-on); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06); transform: translateX(calc(var(--i) * 100%)); }
   table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
   th, td { padding: 0; border-bottom: 1px solid var(--line); font-weight: 400; text-align: right; }
   th:first-child { text-align: left; width: 40%; }
@@ -138,26 +151,28 @@
   tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   .dn { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   .dn button { min-height: 44px; border-radius: 22px; background: var(--field); color: var(--muted); font-size: 14px; font-weight: 600; }
-  .dn button[aria-pressed="true"] { background: linear-gradient(180deg, #1C8795, #0D6A77); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  .dn button[aria-pressed="true"] { background: #157A88; color: #FFFFFF; }
   .fld { min-height: 40px; border: 0; border-radius: 13px; background: var(--field); padding: 0 12px; font-size: 17px; font-weight: 600; text-align: center; -webkit-appearance: none; appearance: none; }
   .sw { width: 64px; height: 44px; flex: none; display: flex; align-items: center; }
-  .sw i { width: 64px; height: 30px; border-radius: 15px; background: var(--track); position: relative; transition: background 0.2s; }
-  .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 38px; height: 26px; border-radius: 13px; background: linear-gradient(180deg, #FFFFFF, #F1F4F7); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25); transition: left 0.2s; }
+  .sw i { width: 64px; height: 30px; border-radius: 15px; background: var(--track); position: relative; }
+  .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 38px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
   .sw[aria-checked="true"] i { background: #34C759; } .sw[aria-checked="true"] i::after { left: 24px; }
-  .tabs { position: fixed; left: 14px; right: 14px; bottom: calc(max(env(safe-area-inset-bottom), 20px) - 6px); z-index: 10; max-width: 532px; margin: 0 auto; height: 62px; padding: 4px; border-radius: 31px;
-    background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tabs button { border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--ink2); }
-  .tabs button[aria-current="page"] { background: var(--soft); color: var(--accent); box-shadow: var(--on-sh); }
+  /* Alul lebegő üveg fülsáv: a lencse átcsúszik a választott fülre */
+  .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 30px 14px calc(max(env(safe-area-inset-bottom), 20px) - 6px); pointer-events: none; background-image: linear-gradient(to top, var(--fade), var(--fade-0)); }
+  .tabs { --i: 0; position: relative; max-width: 532px; height: 62px; margin: 0 auto; padding: 4px; border-radius: 31px; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs .lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 27px; background: var(--lens); transform: translateX(calc(var(--i) * 100%)); transition: transform 420ms var(--spring); }
+  .tabs button { position: relative; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; line-height: 13px; font-weight: 500; color: var(--ink); transition: color 200ms ease; }
+  .tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
   .entry { position: fixed; inset: 0; z-index: 20; background: var(--ground); display: flex; flex-direction: column; overflow: hidden; }
   .entry .top { padding: calc(10px + env(safe-area-inset-top)) 16px 8px; max-width: 560px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
   .entry .ttl { text-align: center; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 20px; }
   .entry .ttl b { font-weight: 600; } .entry .ttl span { font-size: 13px; color: var(--accent); display: flex; align-items: center; gap: 4px; }
   .entry .body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 16px 14px; max-width: 560px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   .entry .foot { padding: 0 16px 10px; max-width: 560px; width: 100%; margin: 0 auto; }
-  .keys { background: var(--pad); box-shadow: inset 0 1px 0 var(--lens-line); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 26px 26px 0 0; padding: 9px 8px calc(9px + max(env(safe-area-inset-bottom), 6px)); }
+  .keys { background: var(--pad); border-radius: 26px 26px 0 0; padding: 9px 8px calc(9px + max(env(safe-area-inset-bottom), 6px)); }
   .keys div { max-width: 544px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-  .keys button { height: 47px; border-radius: 14px; background: var(--key); font-size: 25px; line-height: 1; -webkit-user-select: none; user-select: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(16, 30, 40, 0.14); }
-  .keys button.fn { background: transparent; box-shadow: none; } .keys button:active { opacity: 0.55; }
+  .keys button { height: 47px; border-radius: 14px; background: var(--key); font-size: 25px; line-height: 1; -webkit-user-select: none; user-select: none; }
+  .keys button.fn { background: transparent; } .keys button:active { opacity: 0.55; }
   .cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
   .cell { border: 2px solid transparent; border-radius: 18px; background: var(--field); padding: 6px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
   .cell[aria-pressed="true"] { border-color: var(--accent); }
@@ -169,20 +184,23 @@
   .when { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
   .chart { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
   .chart text { font-size: 12px; fill: var(--muted); }
-  .toast { pointer-events: none; position: fixed; left: 16px; right: 16px; bottom: calc(max(env(safe-area-inset-bottom), 20px) + 70px); z-index: 40; max-width: 520px; margin: 0 auto; padding: 13px 18px; border-radius: 22px; background: var(--toast); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: #FFFFFF; font-size: 15px; line-height: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25); }
-  .toast.bad { background: rgba(143, 29, 18, 0.94); }
+  .toast { pointer-events: none; position: fixed; left: 16px; right: 16px; bottom: calc(max(env(safe-area-inset-bottom), 20px) + 72px); z-index: 40; max-width: 528px; margin: 0 auto; padding: 14px 20px; border-radius: 26px; background: var(--glass-strong); color: var(--ink); font-size: 15px; line-height: 20px; font-weight: 500; animation: emel 380ms var(--spring); }
+  .toast.bad { background: rgba(201, 37, 28, 0.94); color: #FFFFFF; }
+  .toast.bad::before { opacity: 0.4; }
   .dlg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .dlg > div { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; border-radius: 30px; background: var(--dlg); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); padding: 22px 20px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--lens-line); }
+  .dlg > div { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; border-radius: 30px; background: var(--dlg); padding: 22px 20px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 0 200vmax var(--dim); animation: elo 300ms var(--spring); }
+  @keyframes emel { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+  @keyframes elo { from { opacity: 0; transform: scale(0.94); } }
   .dlg h2 { font-size: 20px; line-height: 25px; }
   textarea { width: 100%; min-height: 96px; border: 0; border-radius: 16px; background: var(--field); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 16px; }
   a { color: var(--accent); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 1ms !important; } }
 </style>
 </head>
 <body>
 <div class="strip" aria-hidden="true"></div>
 <main id="app" class="wrap"></main>
-<nav id="tabs" class="tabs" aria-label="Fő menü" hidden></nav>
+<div id="also" class="bottom" hidden><nav id="tabs" class="tabs glass" aria-label="Fő menü"></nav></div>
 <div id="entry"></div>
 <div id="dlg"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -385,6 +403,29 @@
     sor: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'
   };
 
+  /* ---------------- Választó és kapcsoló, csúszó kijelöléssel ---------------- */
+
+  const mozoghat = () => !!Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RUGO = 'cubic-bezier(0.32, 1.28, 0.6, 1)', SIMA = 'cubic-bezier(0.32, 0.72, 0, 1)', elozo = {};
+  const seg = (a, lista, most) => {
+    const i = lista.findIndex((x) => x[0] === most);
+    return '<div class="seg" data-cs="' + a + '" data-i="' + i + '" style="--i:' + i + ';--n:' + lista.length + '">' + (i < 0 ? '' : '<span class="lens" aria-hidden="true"></span>') +
+      lista.map((x) => '<button data-a="' + a + '" data-n="' + x[0] + '" aria-pressed="' + (x[0] === most) + '">' + x[1] + '</button>').join('') + '</div>';
+  };
+  /* Újrarajzolás után a kijelölés onnan indul, ahol az előző rajzoláskor állt. */
+  function csuszas(gyoker) {
+    gyoker.querySelectorAll('[data-cs]').forEach((el) => {
+      const k = el.dataset.cs, i = Number(el.dataset.i), r = elozo[k];
+      elozo[k] = i;
+      if (r === undefined || r === i || r < 0 || i < 0 || !mozoghat()) return;
+      const o = { duration: 420, easing: RUGO }, lencse = el.querySelector('.lens');
+      if (lencse) { lencse.animate([{ transform: 'translateX(' + r * 100 + '%)' }, { transform: 'translateX(' + i * 100 + '%)' }], o); return; }
+      const g = el.querySelector('i'), szin = ['rgba(120, 120, 128, 0.3)', '#34C759'];
+      g.animate([{ backgroundColor: szin[r] }, { backgroundColor: szin[i] }], { duration: 260 });
+      g.animate([{ left: ['2px', '24px'][r] }, { left: ['2px', '24px'][i] }], Object.assign({ pseudoElement: '::after' }, o));
+    });
+  }
+
   /* ---------------- Képernyők ---------------- */
 
   const fej = (cim, felul) => '<div class="head">' + (felul ? '<div class="sup">' + felul + '</div>' : '') + '<h1>' + cim + '</h1></div>';
@@ -481,8 +522,8 @@
       '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + leiras + '" data-g="' + mi + '" data-x="' + p.map((o) => x(o.d).toFixed(1)).join(',') + '">' + g + '</svg>';
   }
   function kepTrend() {
-    const mi = S.trend, h = ['<button class="round" data-a="vissza" aria-label="Vissza az értékekhez">' + IK.balra + '</button>', fej(TREND[mi]),
-      '<div class="seg">' + [[30, '1 hónap'], [90, '3 hónap'], [365, '1 év'], [0, 'Mind']].map((x) => '<button data-a="tav" data-n="' + x[0] + '" aria-pressed="' + (S.tav === x[0]) + '">' + x[1] + '</button>').join('') + '</div>'];
+    const mi = S.trend, h = ['<button class="round glass" data-a="vissza" aria-label="Vissza az értékekhez">' + IK.balra + '</button>', fej(TREND[mi]),
+      seg('tav', [[30, '1 hónap'], [90, '3 hónap'], [365, '1 év'], [0, 'Mind']], S.tav)];
     if (mi === 'vernyomas') h.push('<div class="card pad"><span style="font-weight:600">Felső, napi átlag</span>' + grafikon('felso', '') + '</div><div class="card pad"><span style="font-weight:600">Alsó, napi átlag</span>' + grafikon('also', '') + '</div>');
     else h.push('<div class="card pad">' + grafikon(mi, mi === 'pulzus' ? '/perc' : mi === 'zsir' ? '%' : 'kg') + '</div>');
     const tol = S.tav ? plusz(ma(), -S.tav) : '0';
@@ -522,7 +563,7 @@
   }
   function kepHet() {
     const l = hetek(), b = B(), i = Math.max(0, S.het ? l.indexOf(S.het) : l.length - 1), h = l[i], r = hetRekordok(h), kar = hetKar(r), fo = r.filter((o) => o.kar === kar), a = atlag(fo), t = ma();
-    const ki = ['<div class="between" style="align-items:center">' + fej('Vérnyomáshét', nagy(hetNev(h))) + '<span style="display:flex;gap:8px"><button class="round" data-a="het" data-h="' + (l[i - 1] || '') + '" aria-label="Előző vérnyomáshét"' + (i ? '' : ' disabled') + '>' + IK.balra + '</button><button class="round" data-a="het" data-h="' + (l[i + 1] || '') + '" aria-label="Következő vérnyomáshét"' + (i < l.length - 1 ? '' : ' disabled') + ' style="transform:scaleX(-1)">' + IK.balra + '</button></span></div>'];
+    const ki = ['<div class="between" style="align-items:center">' + fej('Vérnyomáshét', nagy(hetNev(h))) + '<span style="display:flex;gap:8px"><button class="round glass" data-a="het" data-h="' + (l[i - 1] || '') + '" aria-label="Előző vérnyomáshét"' + (i ? '' : ' disabled') + '>' + IK.balra + '</button><button class="round glass" data-a="het" data-h="' + (l[i + 1] || '') + '" aria-label="Következő vérnyomáshét"' + (i < l.length - 1 ? '' : ' disabled') + ' style="transform:scaleX(-1)">' + IK.balra + '</button></span></div>'];
     if (a) ki.push('<div class="card pad"><div class="between"><span style="font-weight:600">A hét átlaga</span><span class="note">' + a.db + ' mérés' + (a.p ? ', pulzus ' + a.p : '') + '</span></div><div style="font-size:52px;line-height:56px;font-weight:700;letter-spacing:-1px">' + a.f + '/' + a.a + '</div>' + [['Felső', 'felso', a.f], ['Alsó', 'also', a.a]].map((x) => '<div class="scale"><div class="between"><span class="unit">' + x[0] + '</span>' + dev(x[1], x[2]) + '</div>' + savok(x[1], x[2], null, true) + '</div>').join('') +
       '<p class="txt">' + (a.db < 12 ? 'A megbízható átlaghoz legalább 12 mérés kell, még ' + (12 - a.db) + ' hiányzik.' : ertekeles(a)) + '</p></div>');
     else ki.push('<div class="card pad"><p class="txt">' + (h > t ? 'Ezen a héten kezdődik a mérés: hétfőtől vasárnapig, reggel és este két-két alkalommal.' : 'Ezen a héten még nincs mérés.') + '</p></div>');
@@ -546,7 +587,7 @@
   function kepCsengo() {
     const b = B(), t = ma(), elso = vernyomasHet(hetfo(t), b) ? hetfo(t) : kovetkezoHet(t, b), kov = [elso];
     while (kov.length < 3) kov.push(kovetkezoHet(kov[kov.length - 1], b));
-    const kapcs = (id, be, cim, al) => '<div class="row"><span class="mid" id="l-' + id + '"><span class="t">' + cim + '</span>' + (al ? '<span class="s">' + al + '</span>' : '') + '</span><button class="sw" role="switch" aria-checked="' + be + '" aria-labelledby="l-' + id + '" data-a="' + id + '"><i></i></button></div>';
+    const kapcs = (id, be, cim, al) => '<div class="row"><span class="mid" id="l-' + id + '"><span class="t">' + cim + '</span>' + (al ? '<span class="s">' + al + '</span>' : '') + '</span><button class="sw" role="switch" data-cs="sw-' + id + '" data-i="' + (be ? 1 : 0) + '" aria-checked="' + be + '" aria-labelledby="l-' + id + '" data-a="' + id + '"><i></i></button></div>';
     const push = { be: 'be van kapcsolva ezen a telefonon', ki: 'nincs bekapcsolva ezen a telefonon', tiltva: 'a telefon beállításaiban le van tiltva', fokepernyo: 'a főképernyőről indított appban kapcsolható be', nincs: 'ez a böngésző nem tudja', ismeretlen: '' }[S.push];
     const h = [fej('Emlékeztetők'), '<div class="card plain">' + kapcs('pushvalt', S.push === 'be', 'Értesítés', push) +
       '<label class="row"><span class="mid"><span class="t">Reggel</span></span><input class="fld" type="time" data-c="reggel" value="' + b.reggel + '"></label>' +
@@ -559,14 +600,14 @@
       '<label class="row"><span class="mid"><span class="t">Következő hét</span><span class="s">bármelyik napját választhatod</span></span><input class="fld" type="date" data-c="kezdet" value="' + elso + '"></label></div>' +
       '<p class="note">Hétfőtől vasárnapig, reggel és este két-két mérés. A következők: ' + kov.map(hetNev).join(', ').replace(/\.$/, '') + '.</p>');
     const mod = document.documentElement.dataset.mod || '';
-    h.push('<h2 class="label">Megjelenés</h2><div class="seg">' + [['', 'Automatikus'], ['vilagos', 'Világos'], ['sotet', 'Sötét']].map((x) => '<button data-a="mod" data-n="' + x[0] + '" aria-pressed="' + (mod === x[0]) + '">' + x[1] + '</button>').join('') + '</div>');
+    h.push('<h2 class="label">Megjelenés</h2>' + seg('mod', [['', 'Automatikus'], ['vilagos', 'Világos'], ['sotet', 'Sötét']], mod));
     h.push('<h2 class="label">Adataim</h2><div class="card plain"><div class="row"><span class="mid"><span class="t">Nem, életkor</span></span><span class="r">' + b.nem + ', ' + eletkor(t) + ' éves</span></div><label class="row"><span class="mid"><span class="t">Magasság (cm)</span></span><input class="fld" style="width:84px" type="number" inputmode="numeric" min="120" max="230" data-c="magassag" value="' + (b.magassag || '') + '"></label></div>');
     if (/^https:\/\/docs\.google\.com\//.test(S.adat.tablazat || '')) h.push('<p class="note"><a href="' + esc(S.adat.tablazat) + '" target="_blank" rel="noopener">Az adatok helye: a Google-táblázatod</a></p>');
     return h.join('');
   }
 
   function kepLink() {
-    $('tabs').hidden = true;
+    $('also').hidden = true;
     return fej('Mérce') + '<div class="card pad"><p class="txt">Az apphoz a saját linked kell. A táblázatban a <strong>Mérce › Hozzáférési link</strong> menü mutatja. Másold ki, és illeszd be ide:</p><label for="link" class="note">A teljes link</label><textarea id="link" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="linkhiba" class="err" hidden>Ez a link hiányos, legyen benne az api= és a kulcs= rész is.</p><button class="btn" data-a="link">Megnyitás</button></div>';
   }
 
@@ -580,9 +621,13 @@
     const akt = document.activeElement, tartja = akt && akt.dataset && akt.dataset.c;           // nyitott időválasztó alatt nem rajzol újra
     if (tartja && app.contains(akt)) return;
     app.innerHTML = S.trend ? kepTrend() : { ma: kepMa, ertekek: kepErtekek, het: kepHet, csengo: kepCsengo }[S.ful]();
-    const tabs = $('tabs');
-    tabs.hidden = false;
-    tabs.innerHTML = [['ma', 'Ma'], ['ertekek', 'Értékek'], ['het', 'Vérnyomás'], ['csengo', 'Emlékeztetők']].map((x) => '<button data-a="ful" data-f="' + x[0] + '"' + (S.ful === x[0] ? ' aria-current="page"' : '') + '>' + IK[x[0]] + x[1] + '</button>').join('');
+    // A gombok megmaradnak, csak a kijelölés változik: így tud a lencse átcsúszni.
+    const tabs = $('tabs'), fulek = [['ma', 'Ma'], ['ertekek', 'Értékek'], ['het', 'Vérnyomás'], ['csengo', 'Emlékeztetők']];
+    $('also').hidden = false;
+    if (!tabs.firstChild) tabs.innerHTML = '<span class="lens" aria-hidden="true"></span>' + fulek.map((x) => '<button data-a="ful" data-f="' + x[0] + '">' + IK[x[0]] + x[1] + '</button>').join('');
+    tabs.style.setProperty('--i', fulek.findIndex((x) => x[0] === S.ful));
+    tabs.querySelectorAll('button').forEach((g) => { if (g.dataset.f === S.ful) g.setAttribute('aria-current', 'page'); else g.removeAttribute('aria-current'); });
+    csuszas(app);
   }
 
   /* ---------------- Beírás ---------------- */
@@ -614,29 +659,43 @@
 
   function rajzolBeir() {
     const b = S.beir, el = $('entry');
-    if (!b) { el.innerHTML = ''; document.body.style.overflow = ''; return; }
+    if (!b) {
+      const lap = el.querySelector('.entry');
+      el.innerHTML = ''; document.body.style.overflow = '';
+      if (lap && mozoghat()) {                                                     // a lap másolata csúszik le, az app közben már használható
+        lap.removeAttribute('role'); lap.removeAttribute('aria-modal'); lap.setAttribute('aria-hidden', 'true'); lap.inert = true; lap.className += ' megy';
+        document.body.appendChild(lap);
+        lap.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 300, easing: SIMA, fill: 'forwards' }).onfinish = () => lap.remove();
+        setTimeout(() => lap.remove(), 500);
+      }
+      return;
+    }
+    const nyilik = !el.firstChild;
+    if (nyilik) { delete elozo.kar; delete elozo.napszak; }
     document.body.style.overflow = 'hidden';
     const regi = el.querySelector('.body'), gorg = regi ? regi.scrollTop : 0;
     const cell = (i, l, al) => '<button class="cell" data-a="mezo" data-i="' + i + '" aria-pressed="' + (b.on === i) + '" aria-label="' + l + ': ' + (b.v[i] || 'üres') + '"><span class="l">' + l + '</span><span class="v' + (b.v[i] ? '' : ' e') + '">' + (b.v[i] || '–') + '</span>' + (al ? '<small>' + al + '</small>' : '') + '</button>';
     let h = '';
     const idopont = mikor(b.d) + (b.t === 'vernyomas' ? ', ' + b.napszak.toLowerCase() : '');
-    if (b.mikor) h += '<div class="card when"><label class="between" style="align-items:center">Nap<input class="fld" type="date" data-c="beirnap" max="' + ma() + '" value="' + b.d + '"></label>' + (b.t === 'vernyomas' ? '<div class="seg">' + ['Reggel', 'Napközben', 'Este'].map((n) => '<button data-a="napszak" data-n="' + n + '" aria-pressed="' + (b.napszak === n) + '">' + n + '</button>').join('') + '</div>' : '') + '</div>';
+    if (b.mikor) h += '<div class="card when"><label class="between" style="align-items:center">Nap<input class="fld" type="date" data-c="beirnap" max="' + ma() + '" value="' + b.d + '"></label>' + (b.t === 'vernyomas' ? seg('napszak', ['Reggel', 'Napközben', 'Este'].map((n) => [n, n]), b.napszak) : '') + '</div>';
     if (b.t === 'suly') {
       const e = (mi) => { const o = utolso(S.adat.suly, (x) => x[mi] != null && x.datum < b.d); return o ? 'múltkor ' + kerek(o[mi], 1) : ''; };
       h += '<div class="card mini"><div class="cells">' + cell(0, 'Súly (kg)', e('suly')) + cell(1, 'Testzsír (%)', e('zsir')) + '</div></div>';
       const sk = (cim, mi, x) => (skala(mi, b.d) ? '<div class="card mini"><div class="between"><span>' + cim + '</span>' + (x == null ? '<span class="dev none">írd be az értéket</span>' : dev(mi, x, b.d)) + '</div><div style="padding:0 4px">' + savok(mi, x, b.d, true) + '</div></div>' : '');
       h += sk('Súly', 'suly', szam(b.v[0])) + sk('Testzsír', 'zsir', szam(b.v[1]));
     } else {
-      h += '<div class="seg">' + ['Bal', 'Jobb'].map((k) => '<button data-a="kar" data-n="' + k + '" aria-pressed="' + (b.kar === k) + '">' + k + ' kar</button>').join('') + '</div>';
+      h += seg('kar', [['Bal', 'Bal kar'], ['Jobb', 'Jobb kar']], b.kar);
       h += [0, 1].map((r) => '<div class="card mini"><div class="between"><b style="font-weight:600">' + (r + 1) + '. mérés</b><span style="color:var(--muted)">' + (r ? 'várj előtte 1–2 percet' : '') + '</span></div><div class="cells">' + MEZO.map((l, i) => cell(r * 3 + i, l)).join('') + '</div></div>').join('');
       const m = meresek(b.v), a = m.length && atlag([{ meresek: m }]);
       h += '<p class="txt" style="padding:0 6px">' + (a ? (m.length > 1 ? 'A két mérés átlaga: ' : 'Eddig: ') + '<strong>' + a.f + '/' + a.a + '</strong>' + (a.p ? ', pulzus ' + a.p : '') : 'A két mérés átlagát mutatja majd az app.') + '</p>';
     }
     if (b.hiba) h += '<p class="err" role="alert">' + b.hiba + '</p>';
     if (b.van) h += '<button class="btn del" data-a="torol">Mérés törlése</button>';
-    el.innerHTML = '<div class="entry" role="dialog" aria-modal="true" aria-label="' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '"><div class="top"><button class="round" data-a="bezar" aria-label="Bezárás">' + IK.x + '</button><button class="ttl" data-a="mikor" aria-expanded="' + b.mikor + '"><b>' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '</b><span>' + idopont + IK.le + '</span></button><span></span></div><div class="body">' + h + '</div>' +
+    el.innerHTML = '<div class="entry" role="dialog" aria-modal="true" aria-label="' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '"><div class="top"><button class="round glass" data-a="bezar" aria-label="Bezárás">' + IK.x + '</button><button class="ttl" data-a="mikor" aria-expanded="' + b.mikor + '"><b>' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '</b><span>' + idopont + IK.le + '</span></button><span></span></div><div class="body">' + h + '</div>' +
       '<div class="foot"><button class="btn" data-a="ment">Mentés</button></div><div class="keys"><div>' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', b.t === 'suly' ? ',' : '', '0', '<'].map((k) => (k ? '<button class="' + (k === '<' || k === ',' ? 'fn' : '') + '" data-a="gomb" data-k="' + (k === '<' ? 'torol' : k) + '" aria-label="' + (k === '<' ? 'Törlés' : k === ',' ? 'Tizedesvessző' : k) + '">' + (k === '<' ? IK.torol : k) + '</button>' : '<span></span>')).join('') + '</div></div></div>';
     el.querySelector('.body').scrollTop = gorg;
+    csuszas(el);
+    if (nyilik && mozoghat()) el.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 420, easing: SIMA });
   }
 
   const meresek = (v) => [0, 3].map((i) => [szam(v[i]), szam(v[i + 1]), szam(v[i + 2])]).filter((m) => m[0] != null && m[1] != null);
@@ -698,7 +757,7 @@
   let toastOra;
   function uzen(s, rossz) {
     const t = $('toast');
-    t.className = 'toast' + (rossz ? ' bad' : ''); t.textContent = s;
+    t.className = ''; void t.offsetWidth; t.className = 'toast glass' + (rossz ? ' bad' : ''); t.textContent = s;
     clearTimeout(toastOra);
     toastOra = setTimeout(() => { t.className = ''; t.textContent = ''; }, rossz ? 6000 : 1800);
   }
@@ -882,7 +941,7 @@
   /* Az állapotsor színe a választott megjelenéshez. */
   function allapotsor() {
     const m = document.documentElement.dataset.mod;
-    document.querySelectorAll('meta[name="theme-color"]').forEach((t) => { t.content = (m ? m === 'sotet' : /dark/.test(t.media)) ? '#090C11' : '#E9EEF3'; });
+    document.querySelectorAll('meta[name="theme-color"]').forEach((t) => { t.content = (m ? m === 'sotet' : /dark/.test(t.media)) ? '#000000' : '#F2F2F7'; });
   }
   allapotsor();
 

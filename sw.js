@@ -1,5 +1,5 @@
 /* Mérce: háttérfolyamat. Fogadja az értesítést, és térerő nélkül is megnyitja az appot. */
-const HEJ = 'merce-hej-2', ADAT = 'merce-adat';
+const HEJ = 'merce-hej-3', ADAT = 'merce-adat';
 const FAJLOK = ['./', 'index.html', 'manifest.webmanifest', 'ikon.png'];
 
 self.addEventListener('install', (e) => {

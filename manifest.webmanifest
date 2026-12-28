@@ -3,7 +3,7 @@
   "short_name": "Mérce",
   "lang": "hu",
   "display": "standalone",
-  "background_color": "#E9EEF3",
-  "theme_color": "#E9EEF3",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
   "icons": [{ "src": "ikon.png", "sizes": "512x512", "type": "image/png" }]
 }
