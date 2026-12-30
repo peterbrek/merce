@@ -157,6 +157,32 @@
   .sw i { width: 64px; height: 30px; border-radius: 15px; background: var(--track); position: relative; }
   .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 38px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
   .sw[aria-checked="true"] i { background: #34C759; } .sw[aria-checked="true"] i::after { left: 24px; }
+  /* Csúsztatható skála 0–10-ig: koppintva vagy húzva állítható, a jelölő ugyanaz az üvegcsepp, mint a kész skálákon */
+  .cs { position: relative; height: 44px; touch-action: pan-y; cursor: pointer; border-radius: 14px; -webkit-user-select: none; user-select: none; }
+  .cs .z { position: absolute; inset: 6px 0; display: flex; gap: 2px; border-radius: 12px; overflow: hidden; }
+  .cs .m { position: absolute; top: 0; width: 26px; height: 44px; margin-left: -13px; border-radius: 13px; border: 1px solid var(--drop-line); background: var(--drop); box-shadow: var(--drop-sh); -webkit-backdrop-filter: blur(1px) saturate(170%) brightness(1.08); backdrop-filter: blur(1px) saturate(170%) brightness(1.08); transition: left 260ms var(--spring); }
+  .cs .m::after { content: ''; position: absolute; left: 50%; top: 11px; bottom: 11px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+  .cs.huz .m { transition: none; }
+  .csn { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); text-align: center; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .vegek { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .kerd { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .kerd .q { font-weight: 600; }
+  .entry .body > *, .kerd > * { flex: none; }
+  /* Széklet: a Bristol-skála hét típusa, saját rajzokkal */
+  .bris { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .bris button { min-height: 64px; border-radius: 16px; border: 2px solid transparent; background: var(--field); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--ink); }
+  .bris button svg { color: var(--ink2); }
+  .bris button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { min-height: 40px; padding: 6px 14px; border-radius: 20px; background: var(--field); color: var(--ink); font-size: 15px; line-height: 20px; }
+  .chips button[aria-pressed="true"] { background: var(--fill); color: #FFFFFF; font-weight: 600; }
+  table.cim th, table.cim td { padding: 9px 0 9px 8px; vertical-align: bottom; } table.cim th:first-child { padding-left: 0; }
+  .pont { display: flex; gap: 6px; } .pont i { flex: 1; height: 5px; border-radius: 3px; background: var(--track); } .pont i.k { background: var(--accent); }
+  .val { display: flex; align-items: center; width: 100%; min-height: 52px; padding: 8px 16px; border-radius: 18px; border: 2px solid transparent; background: var(--card); text-align: left; }
+  .val[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(var(--soft), var(--soft)), var(--card); font-weight: 600; }
+  .val:active { background: linear-gradient(var(--press), var(--press)), var(--card); }
+  .foot.sima { padding-bottom: calc(max(env(safe-area-inset-bottom), 16px) + 4px); }
+
   /* Alul lebegő üveg fülsáv: a lencse átcsúszik a választott fülre */
   .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 30px 14px calc(max(env(safe-area-inset-bottom), 20px) - 6px); pointer-events: none; background-image: linear-gradient(to top, var(--fade), var(--fade-0)); }
   .tabs { --i: 0; position: relative; max-width: 532px; height: 62px; margin: 0 auto; padding: 4px; border-radius: 31px; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -254,17 +280,28 @@
 
   /* A még el nem küldött módosítások rákerülnek a táblázatból jött adatra. */
   function alkalmaz(a, m) {
-    const r = m.args[0], egyezik = (o, x) => o.datum === x.datum && o.napszak === x.napszak && o.kar === x.kar;
+    const r = m.args[0], egyezik = (o, x) => o.datum === x.datum && o.napszak === x.napszak && o.kar === x.kar && o.fajta === x.fajta;
     if (m.fn === 'sulyMentes') a.suly = a.suly.filter((o) => o.datum !== r.datum).concat({ datum: r.datum, ido: r.ido, suly: r.suly, zsir: r.zsir });
     if (m.fn === 'vernyomasMentes') a.vernyomas = a.vernyomas.filter((o) => !egyezik(o, r)).concat(r);
+    if (m.fn === 'kozerzetMentes') a.kozerzet = a.kozerzet.filter((o) => o.datum !== r.datum).concat(r);
+    if (m.fn === 'kerdoivMentes') a.kerdoiv = a.kerdoiv.filter((o) => !egyezik(o, r)).concat(Object.assign({ pont: pontszam(r.fajta, r.v) }, r));
     if (m.fn === 'torles') { const x = m.args[1]; a[r] = a[r].filter((o) => (r === 'suly' ? o.datum !== x.datum : !egyezik(o, x))); }
     if (m.fn === 'beallitasMentes') Object.assign(a.beallitasok, r);
-    a.suly.sort(sorrend); a.vernyomas.sort(sorrend);
+    ['suly', 'vernyomas', 'kozerzet', 'kerdoiv'].forEach((k) => a[k].sort(sorrend));
   }
   const NSZ = { Reggel: 1, 'Napközben': 2, Este: 3 };
   const sorrend = (a, b) => { const x = a.datum + (NSZ[a.napszak] || 0) + a.ido, y = b.datum + (NSZ[b.napszak] || 0) + b.ido; return x < y ? -1 : x > y ? 1 : 0; };
 
+  /* Az 1-es Code.gs még nem ismeri a közérzetet: olyankor az új részek rejtve maradnak. */
+  const ujabb = () => S.adat.verzio >= 2;
+  function kiegeszit(a) {
+    a.kozerzet = a.kozerzet || []; a.kerdoiv = a.kerdoiv || [];
+    if (!(a.verzio >= 2)) Object.assign(a.beallitasok, { kozerzet: false, who5: false, has: false, cimkek: [] });
+    return a;
+  }
+
   function befogad(uj) {
+    kiegeszit(uj);
     S.varo.forEach((m) => alkalmaz(uj, m));
     S.adat = uj; ir(TAR.adat, uj); ertesitoAdat();
   }
@@ -338,7 +375,38 @@
       if (ketto) ki.push({ tipus: 'vernyomas', napszak: nsz, kar: 'Jobb', cim: 'Vérnyomás, jobb kar', kesz: !!jobb, rekord: jobb });
       ki.push({ tipus: 'vernyomas', napszak: nsz, kar: ketto || !jobb || bal ? 'Bal' : 'Jobb', cim: ketto ? 'Vérnyomás, bal kar' : 'Vérnyomás és pulzus', kesz: !!(bal || (!ketto && jobb)), rekord: bal || jobb });
     });
+    if (b.kozerzet) { const k = kozerzetKor(d); ki.push({ tipus: 'kozerzet', napszak: 'Este', cim: 'Közérzet', kesz: !!k, rekord: k }); }
+    const kd = S.adat.kerdoiv.filter((o) => o.datum === d), es = kd.length ? '' : esedekes(d);
+    if (ujabb()) kd.forEach((o) => ki.push({ tipus: 'kerdoiv', napszak: 'Este', fajta: o.fajta, cim: K[o.fajta].nev() + ' kérdőív', kesz: true, rekord: o }));
+    if (es) ki.push({ tipus: 'kerdoiv', napszak: 'Este', fajta: es, cim: K[es].nev() + ' kérdőív', kesz: false });
     return ki;
+  }
+
+  /* ---------------- Közérzet és kérdőívek ---------------- */
+
+  const kozerzetKor = (d) => S.adat.kozerzet.find((o) => o.datum === d);
+  const kerdoivKor = (d, f) => S.adat.kerdoiv.find((o) => o.datum === d && o.fajta === f);
+  const VALASZ = ['Végig', 'Az idő nagy részében', 'Az idő több mint felében', 'Az idő kevesebb mint felében', 'Néha', 'Soha'];    // 5 … 0 pont
+  /* A hasi kérdőív nevét a táblázat adja. A WHO-5 magyar kérdései: Susánszky és mtsai, 2006. */
+  const K = {
+    who5: { nev: () => 'WHO-5', cim: 'Jóllét', naponta: 14, max: 5, szorzo: 4, ossz: 100, ugras: 10, al: '5 kérdés az elmúlt két hétről',
+      kerdes: ['Milyen gyakran érezted magad vidámnak és jókedvűnek?', 'Milyen gyakran érezted magad nyugodtnak és ellazultnak?', 'Milyen gyakran érezted magad aktívnak és élénknek?', 'Milyen gyakran érezted magad ébredéskor frissnek és élénknek?', 'Milyen gyakran voltak a napjaid tele számodra érdekes dolgokkal?'] },
+    has: { nev: () => S.adat.hasNev || 'Hasi', cim: 'Hasi panaszok', naponta: 28, max: 10, szorzo: 10, ossz: 500, ugras: 50, al: '5 kérdés az elmúlt 10 napról',
+      kerdes: [['Mennyire volt erős a hasfájásod?', 'nem fájt', 'nagyon erős'], ['A 10 napból hány napon fájt a hasad?', '0 nap', '10 nap'], ['Mennyire volt puffadt vagy feszülő a hasad?', 'semennyire', 'nagyon'], ['Mennyire vagy elégedetlen a székeléseddel?', 'elégedett vagyok', 'nagyon elégedetlen'], ['Mennyire zavarják a hasi panaszok az életedet?', 'semennyire', 'teljesen']] }
+  };
+  const pontszam = (f, v) => v.reduce((a, b) => a + b, 0) * K[f].szorzo;
+  const utolsoKerdoiv = (f, d) => S.adat.kerdoiv.filter((o) => o.fajta === f && o.datum <= d).pop();
+  /* Egy este legfeljebb egy kérdőív esedékes, ugyanúgy, mint a Code.gs-ben. */
+  function esedekes(d) {
+    if (S.adat.kerdoiv.some((o) => o.datum === d)) return '';
+    return ['who5', 'has'].find((f) => { const u = utolsoKerdoiv(f, d); return B()[f] && (!u || ssz(d) - ssz(u.datum) >= K[f].naponta); }) || '';
+  }
+  const SZEKLET = ['nem volt', 'különálló, kemény darabok', 'hosszúkás, de göröngyös', 'hosszúkás, repedezett felszínnel', 'sima, puha és összefüggő', 'puha, különálló darabok', 'pépes, foszlányos', 'vízszerű'];
+  function szekletRajz(n) {
+    const k = (x, y, a, b) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + (b || a) + '"/>', v = (d, w) => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    return '<svg width="44" height="22" viewBox="0 0 44 22" fill="currentColor" aria-hidden="true">' + [v('M16 11h12', 2.4), k(7, 12, 4) + k(17, 9, 3.6) + k(27, 13, 4) + k(37, 9, 3.6), k(10, 11, 6.5) + k(18, 9.6, 6.5) + k(26, 12, 6.5) + k(34, 10.5, 6.5),
+      '<path fill-rule="evenodd" d="M10 5h24a6 6 0 0 1 0 12H10a6 6 0 0 1 0-12zm4 0l2 4h1l-1.6-4zm9 12l-1.4-4h-1l1 4zm6-12l1.4 4h1L30.400 5z"/>', v('M7 13c6-7 11-5 15-2s9 4 15-2', 9), k(9, 12, 6, 5) + k(23, 9, 5.5, 4.6) + k(36, 13, 5.5, 4.6),
+      '<g opacity=".75">' + k(9, 13, 5, 4) + k(16, 9, 5, 4) + k(22, 14, 6, 4) + k(29, 9, 5, 4) + k(35, 13, 5, 4) + '</g>', v('M5 7c4-3 6 3 10 0s6 3 10 0 6 3 10 0M9 15c4-3 6 3 10 0s6 3 10 0 5 2 7 1', 2.4)][n] + '</svg>';
   }
 
   /* ---------------- Skálák ---------------- */
@@ -351,7 +419,17 @@
     return t[kor < 40 ? 0 : kor < 60 ? 1 : 2];
   }
   /* h: határok (alacsony | ajánlott | fölötte | magas); az utolsó hiányozhat. */
+  /* A közérzet skáláinak saját színei (szin), feliratai (nev), célsávja (sav) és osztásai (jel) vannak. */
+  const SAJATSK = {
+    hangulat: { h: [3.5, 6.5], min: -0.5, max: 10.5, t: 0, szin: ['high', 'mid', 'good'], sav: [6.5, 10.5], jel: [0, 5, 10], nev: (v) => (v > 6 ? ['jó', 'good'] : v > 3 ? ['közepes', 'none'] : ['nehéz nap', 'warn']) },
+    fajas: { h: [3.5, 6.5], min: -0.5, max: 10.5, t: 0, szin: ['good', 'mid', 'high'], sav: [-0.5, 3.5], jel: [0, 5, 10], nev: (v) => (v > 6 ? ['erős', 'warn'] : v > 3 ? ['közepes', 'warn'] : v ? ['enyhe', 'good'] : ['nem fájt', 'good']) },
+    szeklet: { h: [2.5, 4.5, 5.5], min: 0.5, max: 7.5, t: 0, szin: ['mid', 'good', 'mid', 'high'], sav: [2.5, 4.5], jel: [1, 2, 3, 4, 5, 6, 7], nev: (v) => (v ? v < 3 ? ['kemény', 'warn'] : v < 5 ? ['ideális', 'good'] : v < 6 ? ['kissé laza', 'none'] : ['laza', 'warn'] : ['nem volt', 'none']) },
+    who5: { h: [50], min: 0, max: 100, t: 0, szin: ['mid', 'good'], sav: [50, 100], jel: [0, 50, 100], nev: (v) => (v < 50 ? ['az 50-es határ alatt', 'warn'] : ['rendben', 'good']) },
+    has: { h: [75, 175, 300], min: 0, max: 500, t: 0, szin: ['good', 'low', 'mid', 'high'], sav: [0, 75], jel: [75, 175, 300], nev: (v) => (v < 75 ? ['alig van panasz', 'good'] : v < 175 ? ['enyhe', 'none'] : v <= 300 ? ['közepes', 'warn'] : ['súlyos', 'warn']) }
+  };
+  const SKN = { hangulat: 'Hangulat', fajas: 'Hasfájás', szeklet: 'Széklet' };
   function skala(mi, datum) {
+    if (SAJATSK[mi]) return SAJATSK[mi];
     if (mi === 'felso') return { h: [90, 120, 135], min: 80, max: 150, t: 0 };       // ESC 2024, otthoni mérés
     if (mi === 'also') return { h: [60, 70, 85], min: 50, max: 95, t: 0 };
     if (mi === 'pulzus') return { h: [60, 100], min: 40, max: 120, t: 0, puha: true };
@@ -367,6 +445,7 @@
   function elteres(mi, v, datum) {
     const s = skala(mi, datum);
     if (!s || v == null) return { sz: '', o: 'none' };
+    if (s.nev) return { sz: s.nev(v)[0], o: s.nev(v)[1] };
     const f = v - s.h[1], a = s.h[0] - v, m = (n) => (s.e ? kerek(n, 1) + s.e : raggal(Math.round(n)));
     if (f > 0 && Number(f.toFixed(s.t)) > 0) return { sz: m(f) + ' fölötte', o: 'warn' };
     if (a > 0 && Number(a.toFixed(s.t)) > 0) return { sz: m(a) + ' alatta', o: s.puha ? 'none' : 'warn' };
@@ -377,11 +456,11 @@
     const s = skala(mi, datum);
     if (!s) return '';
     const p = (x) => Math.max(1.5, Math.min(98.5, (x - s.min) / (s.max - s.min) * 100));
-    const szin = s.h.length === 3 ? ['low', 'good', 'mid', 'high'] : ['low', 'good', 'high'], h = [s.min].concat(s.h, s.max);
+    const szin = s.szin || (s.h.length === 3 ? ['low', 'good', 'mid', 'high'] : ['low', 'good', 'high']), h = [s.min].concat(s.h, s.max);
     return '<div class="bar" aria-hidden="true"><div class="z">' + szin.map((c, i) => '<span style="flex:' + (h[i + 1] - h[i]).toFixed(2) + ';background:var(--z-' + c + ')"></span>').join('') + '</div>' +
-      (v == null ? '' : '<div class="m" style="left:' + p(v).toFixed(1) + '%"></div>') + '</div>' +
-      '<div class="ticks">' + s.h.map((x) => '<span style="left:' + p(x).toFixed(1) + '%">' + Math.round(x) + '</span>').join('') +
-      (felirat ? '<span class="ok" style="left:' + ((p(s.h[0]) + p(s.h[1])) / 2).toFixed(1) + '%">ajánlott</span>' : '') + '</div>';
+      (v == null || (mi === 'szeklet' && !v) ? '' : '<div class="m" style="left:' + p(v).toFixed(1) + '%"></div>') + '</div>' +
+      '<div class="ticks">' + (s.jel || s.h).map((x) => '<span style="left:' + p(x).toFixed(1) + '%">' + Math.round(x) + '</span>').join('') +
+      (felirat && !s.szin ? '<span class="ok" style="left:' + ((p(s.h[0]) + p(s.h[1])) / 2).toFixed(1) + '%">ajánlott</span>' : '') + '</div>';
   }
   const mutato = (cim, mi, v, d) => '<div class="scale"><div class="between"><span class="unit">' + cim + ' <strong class="big" style="margin-left:4px;color:var(--ink)">' + v + '</strong></span>' + dev(mi, v, d) + '</div>' + savok(mi, v, d) + '</div>';
 
@@ -429,9 +508,10 @@
   /* ---------------- Képernyők ---------------- */
 
   const fej = (cim, felul) => '<div class="head">' + (felul ? '<div class="sup">' + felul + '</div>' : '') + '<h1>' + cim + '</h1></div>';
-  const ertekSzoveg = (t) => t.tipus === 'suly' ? [t.rekord.suly != null ? kerek(t.rekord.suly, 1) + ' kg' : '', t.rekord.zsir != null ? kerek(t.rekord.zsir, 1) + '%' : ''].filter(Boolean).join(', ')
+  const kozSzoveg = (o) => [o.hangulat != null ? 'hangulat ' + o.hangulat : '', o.fajas != null ? 'hasfájás ' + o.fajas : '', o.szeklet != null ? 'széklet ' + (o.szeklet || 'nem volt') : ''].filter(Boolean).join(', ');
+  const ertekSzoveg = (t) => t.tipus === 'kozerzet' ? kozSzoveg(t.rekord) : t.tipus === 'kerdoiv' ? t.rekord.pont + ' pont, ' + elteres(t.fajta, t.rekord.pont).sz : t.tipus === 'suly' ? [t.rekord.suly != null ? kerek(t.rekord.suly, 1) + ' kg' : '', t.rekord.zsir != null ? kerek(t.rekord.zsir, 1) + '%' : ''].filter(Boolean).join(', ')
     : ((x) => x.f + '/' + x.a + (x.p ? ', pulzus ' + x.p : ''))(atlag([t.rekord]));
-  const nyit = (t, d) => 'data-a="beir" data-t="' + t.tipus + '" data-d="' + d + '" data-n="' + t.napszak + '" data-k="' + (t.kar || '') + '"';
+  const nyit = (t, d) => 'data-a="beir" data-t="' + t.tipus + '" data-d="' + d + '" data-n="' + t.napszak + '" data-k="' + (t.kar || t.fajta || '') + '"';
 
   const ujLink = () => (/^Nincs hozzáférés/.test(S.gond) ? '<button class="btn sec" data-a="ujlink">Új link beillesztése</button>' : '<button class="btn sec" data-a="ujra">Újra</button>');
 
@@ -441,16 +521,17 @@
     else if (S.gond && !/^Nincs kapcsolat/.test(S.gond)) h.push('<div class="card pad"><p class="txt">' + esc(S.gond) + '</p>' + ujLink() + '</div>');
     if (S.push === 'ki') h.push('<div class="card pad"><p class="txt">Az értesítés még nincs bekapcsolva ezen a telefonon.</p><button class="btn sec" data-a="pushbe">Értesítés bekapcsolása</button></div>');
     if (S.push === 'fokepernyo') h.push('<div class="card pad"><p class="txt">Értesítés csak a főképernyőről indított appnak jön: <strong>Megosztás › Főképernyőhöz adás</strong>, utána onnan nyisd meg.</p></div>');
+    if (!ujabb()) h.push('<div class="card pad"><p style="font-weight:600">Új: esti közérzet és kérdőívek</p><p class="txt">A bekapcsolásához cseréld le a táblázat szkriptjét az új Code.gs-re, és a Telepítések kezelése alatt csinálj belőle Új verziót.</p></div>');
     const kor = [['Reggel', b.reggel], ['Este', b.este]], elso = (most() >= '15:00' && l.find((t) => !t.kesz && t.napszak === 'Este')) || l.find((t) => !t.kesz && t.napszak === 'Reggel');
     kor.forEach((k) => {
       const t = l.filter((x) => x.napszak === k[0]);
       if (!t.length) return;
       h.push('<div class="label"><span>' + k[0] + '</span><span class="ido">' + ora(k[1]) + '</span></div><div class="card">' + t.map((x) => {
         if (x.kesz) return '<button class="row" ' + nyit(x, d) + '>' + IK.kesz + '<span class="mid"><span class="t">' + x.cim + '</span><span class="s">' + ertekSzoveg(x) + '</span></span><span class="r">' + ora(x.rekord.ido) + '</span></button>';
-        const al = x.tipus === 'suly' ? 'WC után, evés előtt' : x.cim.includes('kar') ? (x.kar === 'Jobb' ? 'Ezzel kezdd, 2 mérés' : 'Utána ez, 2 mérés') : 'Bal kar, 2 mérés';
+        const al = x.tipus === 'kozerzet' ? 'Hangulat, hasfájás, széklet' : x.tipus === 'kerdoiv' ? nagy(K[x.fajta].al) : x.tipus === 'suly' ? 'WC után, evés előtt' : x.cim.includes('kar') ? (x.kar === 'Jobb' ? 'Ezzel kezdd, 2 mérés' : 'Utána ez, 2 mérés') : 'Bal kar, 2 mérés';
         if (x !== elso) return '<button class="row" ' + nyit(x, d) + '>' + IK.ures + '<span class="mid"><span class="t">' + x.cim + '</span><span class="s">' + al + '</span></span><span class="r">' + IK.jobbra + '</span></button>';
         return '<div class="todo"><div class="row">' + IK.sor + '<span class="mid"><span class="t">' + x.cim + '</span><span class="s">' + al + '</span></span></div><div class="more">' +
-          (x.tipus === 'vernyomas' ? '<p class="txt">Ülj 5 percet nyugodtan' + (x.napszak === 'Reggel' ? ', a kávé előtt' : '') + '. A mandzsetta szívmagasságban legyen.</p>' : '') + '<button class="btn" ' + nyit(x, d) + '>Értékek beírása</button></div></div>';
+          (x.tipus === 'vernyomas' ? '<p class="txt">Ülj 5 percet nyugodtan' + (x.napszak === 'Reggel' ? ', a kávé előtt' : '') + '. A mandzsetta szívmagasságban legyen.</p>' : '') + '<button class="btn" ' + nyit(x, d) + '>' + (x.tipus === 'kerdoiv' ? 'Kitöltés' : x.tipus === 'kozerzet' ? 'Beírás' : 'Értékek beírása') + '</button></div></div>';
       }).join('') + '</div>');
     });
     if (!l.length) {
@@ -464,7 +545,7 @@
       h.push('<button class="card pad tap" data-a="ful" data-f="het"><span class="between"><span style="font-weight:600">Vérnyomáshét</span><span class="r unit">' + hn(d) + '. nap a 7-ből</span></span><span class="days7">' +
         [0, 1, 2, 3, 4, 5, 6].map((i) => { const x = plusz(m, i), db = (vernyomasKor(x, 'Reggel') ? 1 : 0) + (vernyomasKor(x, 'Este') ? 1 : 0); return '<i><b style="width:' + db * 50 + '%"></b></i>'; }).join('') + '</span></button>');
     }
-    h.push('<div class="label"><span>Egyéb mérés</span></div><div class="two"><button class="btn sec" data-a="beir" data-t="suly" data-d="' + d + '">Súly</button><button class="btn sec" data-a="beir" data-t="vernyomas" data-d="' + d + '" data-n="" data-k="">Vérnyomás</button></div>');
+    h.push('<div class="label"><span>Egyéb mérés</span></div><div class="two"><button class="btn sec" data-a="beir" data-t="suly" data-d="' + d + '">Súly</button><button class="btn sec" data-a="beir" data-t="vernyomas" data-d="' + d + '" data-n="" data-k="">Vérnyomás</button>' + (ujabb() ? '<button class="btn sec" data-a="beir" data-t="kozerzet" data-d="' + d + '">Közérzet</button><button class="btn sec" data-a="kerdoivek">Kérdőív</button>' : '') + '</div>');
     return h.join('');
   }
 
@@ -482,13 +563,29 @@
     if (vp) h.push(kartya('Pulzus', 'pulzus', vp, 'ülve', egy('pulzus', atlag([vp]).p, '/perc', 0)));
     h.push(z ? kartya('Testzsír', 'zsir', z, '', egy('zsir', z.zsir, '%', 1, z.datum)) : ures('Testzsír', 'suly'));
     h.push(s ? kartya('Súly', 'suly', s, '', egy('suly', s.suly, 'kg', 1)) : ures('Súly', 'suly'));
+    if (!ujabb()) return h.join('');
+    const napi = (mi, e) => { const o = utolso(S.adat.kozerzet, (x) => x[mi] != null); return o ? kartya(SKN[mi], mi, o, '', mi === 'szeklet' ? '<span class="scale"><span class="between"><span class="unit"><strong class="big" style="color:var(--ink)">' + (o.szeklet || '–') + '</strong> ' + (o.szeklet ? 'típus' : '') + '</span>' + dev(mi, o.szeklet) + '</span>' + savok(mi, o.szeklet) + '</span>' : egy(mi, o[mi], e, 0)) : ures(SKN[mi], 'kozerzet'); };
+    const kd = (f) => { const o = utolso(S.adat.kerdoiv, (x) => x.fajta === f), c = K[f].cim + ' (' + K[f].nev() + ')'; return o ? kartya(c, f, o, '', egy(f, o.pont, '/ ' + K[f].ossz + ' pont', 0) + (valtozas(o) ? '<span class="note">' + valtozas(o) + '</span>' : '')) : ures(c, 'kerdoiv').replace('data-k=""', 'data-k="' + f + '"').replace('>Beírás<', '>Kitöltés<'); };
+    h.push('<h2 class="label">Mentális állapot</h2>', napi('hangulat', '/ 10'), kd('who5'), '<h2 class="label">Has</h2>', napi('fajas', '/ 10'), napi('szeklet', ''), kd('has'));
     return h.join('');
   }
 
+  /* Változás az előző kitöltéshez képest: csak a nagyobb ugrás számít (WHO-5: 10 pont, a hasinál 50). */
+  function valtozas(o) {
+    const e = utolso(S.adat.kerdoiv, (x) => x.fajta === o.fajta && x.datum < o.datum);
+    if (!e) return '';
+    const k = o.pont - e.pont, jobb = o.fajta === 'who5' ? k > 0 : k < 0;
+    return Math.abs(k) >= K[o.fajta].ugras ? 'Az előzőnél (' + e.pont + ' pont) érezhetően ' + (jobb ? 'jobb.' : 'rosszabb.') : 'Az előzőhöz (' + e.pont + ' pont) képest nincs érdemi változás.';
+  }
+  const SEGIT = 'Ha most nagyon nehéz, a <a href="tel:116123">116‑123</a>‑as lelkisegély éjjel-nappal, ingyen hívható.', JELEK = 'Véres széklet, láz, éjszakai hasmenés vagy szándékolatlan fogyás esetén ne várj, fordulj orvoshoz.';
+  const tanacs = (f, p) => (f === 'who5' ? (p < 50 ? 'Ez gyenge jóllétre utal. Ha tartósan így vagy, beszélj a háziorvosoddal vagy egy pszichológussal. ' + SEGIT : '') : (p > 300 ? 'Ezzel a pontszámmal érdemes orvoshoz fordulnod. ' : '') + JELEK);
+
   /* ---- Trend ---- */
 
-  const TREND = { vernyomas: 'Vérnyomás', pulzus: 'Pulzus', zsir: 'Testzsír', suly: 'Súly' };
+  const TREND = { vernyomas: 'Vérnyomás', pulzus: 'Pulzus', zsir: 'Testzsír', suly: 'Súly', hangulat: 'Hangulat', fajas: 'Hasfájás', szeklet: 'Széklet', who5: 'Jóllét', has: 'Hasi panaszok' };
   function sorozat(mi) {
+    if (SKN[mi]) return S.adat.kozerzet.filter((o) => o[mi] != null && (mi !== 'szeklet' || o[mi])).map((o) => ({ d: o.datum, v: o[mi] }));
+    if (K[mi]) return S.adat.kerdoiv.filter((o) => o.fajta === mi).map((o) => ({ d: o.datum, v: o.pont }));
     if (mi === 'suly' || mi === 'zsir') return S.adat.suly.filter((o) => o[mi] != null).map((o) => ({ d: o.datum, v: o[mi] }));
     const napok = {};
     S.adat.vernyomas.forEach((o) => { (napok[o.datum] = napok[o.datum] || []).push(o); });
@@ -501,14 +598,16 @@
     const mind = sorozat(mi), tol = S.tav ? plusz(ma(), -S.tav) : '0', p = mind.filter((o) => o.d >= tol), s = skala(mi, ma()), t = s ? s.t : 1;
     if (!p.length) return '<p class="txt">Ebben az időszakban nincs mérés.</p>';
     const i = Math.min(p.length - 1, S.pont[mi] == null ? p.length - 1 : S.pont[mi]), W = 322, H = 200, jobb = 288, fent = 14, lent = 172;
-    const ertek = p.map((o) => o.v), hatar = s ? s.h[1] : null;
+    const ertek = p.map((o) => o.v), sajat = s && s.sav, hatar = sajat ? null : s ? s.h[1] : null;
     let lo = Math.min.apply(null, ertek), hi = Math.max.apply(null, ertek);
     if (hatar != null) { lo = Math.min(lo, hatar); hi = Math.max(hi, hatar); }
     const r = Math.max((hi - lo) * 0.18, t ? 0.8 : 4); lo -= r; hi += r;
-    const lepes = [0.5, 1, 2, 5, 10, 20, 50].find((x) => (hi - lo) / x <= 5) || 100;
+    if (sajat) { lo = s.min; hi = s.max; }
+    const lepes = mi === 'szeklet' ? 1 : [0.5, 1, 2, 5, 10, 20, 50].find((x) => (hi - lo) / x <= (sajat ? 5.6 : 5)) || 100;
     const a = ssz(p[0].d), z = ssz(p[p.length - 1].d), x = (d) => (z === a ? jobb / 2 : 6 + (ssz(d) - a) / (z - a) * (jobb - 12)), y = (v) => lent - (v - lo) / (hi - lo) * (lent - fent);
     let g = '';
-    if (s) { const y1 = Math.max(fent, y(s.h[1])), y2 = Math.min(lent, y(s.h[0])); if (y2 > y1) g += '<rect x="0" y="' + y1.toFixed(1) + '" width="' + jobb + '" height="' + (y2 - y1).toFixed(1) + '" fill="var(--band)"/>'; g += '<line x1="0" x2="' + jobb + '" y1="' + y(s.h[1]).toFixed(1) + '" y2="' + y(s.h[1]).toFixed(1) + '" stroke="var(--teal)" stroke-width="1.5"/><text x="' + W + '" y="' + (y(s.h[1]) + 4).toFixed(1) + '" text-anchor="end" style="fill:var(--good);font-weight:600">' + Math.round(s.h[1]) + '</text>'; }
+    if (sajat) g += '<rect x="0" y="' + y(s.sav[1]).toFixed(1) + '" width="' + jobb + '" height="' + (y(s.sav[0]) - y(s.sav[1])).toFixed(1) + '" fill="var(--band)"/>';
+    else if (s) { const y1 = Math.max(fent, y(s.h[1])), y2 = Math.min(lent, y(s.h[0])); if (y2 > y1) g += '<rect x="0" y="' + y1.toFixed(1) + '" width="' + jobb + '" height="' + (y2 - y1).toFixed(1) + '" fill="var(--band)"/>'; g += '<line x1="0" x2="' + jobb + '" y1="' + y(s.h[1]).toFixed(1) + '" y2="' + y(s.h[1]).toFixed(1) + '" stroke="var(--teal)" stroke-width="1.5"/><text x="' + W + '" y="' + (y(s.h[1]) + 4).toFixed(1) + '" text-anchor="end" style="fill:var(--good);font-weight:600">' + Math.round(s.h[1]) + '</text>'; }
     for (let v = Math.ceil(lo / lepes) * lepes; v <= hi; v += lepes) {
       if (hatar != null && Math.abs(y(v) - y(hatar)) < 14) continue;
       g += '<line x1="0" x2="' + jobb + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="var(--line)"/><text x="' + W + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + (lepes < 1 ? kerek(v, 1) : Math.round(v)) + '</text>';
@@ -521,10 +620,35 @@
     return '<div class="between" style="align-items:flex-end"><span class="unit"><strong style="font-size:38px;line-height:44px;color:var(--ink)">' + kerek(p[i].v, t) + '</strong> ' + egyseg + '</span><span style="text-align:right;display:flex;flex-direction:column">' + dev(mi, p[i].v, p[i].d) + '<span style="font-size:13px;color:var(--muted)">' + hosszu(p[i].d) + '</span></span></div>' +
       '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + leiras + '" data-g="' + mi + '" data-x="' + p.map((o) => x(o.d).toFixed(1)).join(',') + '">' + g + '</svg>';
   }
+  /* Címkék szerint: az átlag a megjelölt és a többi napon, ha mindkettőből van legalább három. */
+  function cimkeTabla(mi, tol) {
+    const l = S.adat.kozerzet.filter((o) => o.datum >= tol && o[mi] != null), nevek = [];
+    l.forEach((o) => (o.cimkek || []).forEach((c) => { if (!nevek.includes(c)) nevek.push(c); }));
+    const sor = nevek.map((c) => { const v = l.filter((o) => o.cimkek.includes(c)).map((o) => o[mi]), n = l.filter((o) => !o.cimkek.includes(c)).map((o) => o[mi]); return { c: c, db: v.length, v: atl(v), n: atl(n), jo: v.length > 2 && n.length > 2 }; }).filter((x) => x.jo).sort((a, b) => Math.abs(b.v - b.n) - Math.abs(a.v - a.n));
+    return '<h2 class="label">Címkék szerint</h2><div class="card pad">' + (sor.length ? '<table class="cim"><thead><tr><th scope="col">Címke</th><th scope="col">Azokon a napokon</th><th scope="col">Többi nap</th></tr></thead><tbody>' + sor.map((x) => '<tr><th scope="row">' + esc(x.c) + ' <span style="color:var(--muted);font-weight:400">' + x.db + '</span></th><td>' + kerek(x.v, 1) + '</td><td>' + kerek(x.n, 1) + '</td></tr>').join('') + '</tbody></table><p class="note">' + SKN[mi] + ' átlaga. Együttjárást mutat, nem azt, hogy mi okozza.</p>'
+      : '<p class="txt">Ha egy címkét legalább három napon bejelölsz, itt látod, milyen az átlag azokon a napokon és a többin.</p>') + '</div>';
+  }
+  function trendLista(mi, tol) {
+    const l = (K[mi] ? S.adat.kerdoiv.filter((o) => o.fajta === mi) : S.adat.kozerzet.filter((o) => o[mi] != null)).filter((o) => o.datum >= tol).slice(-60).reverse();
+    return l.length ? '<h2 class="label">' + (K[mi] ? 'Kitöltések' : 'Napok') + '</h2><div class="card plain">' + l.map((o) => {
+      const v = K[mi] ? o.pont : o[mi], al = K[mi] ? elteres(mi, v).sz : mi === 'szeklet' ? SZEKLET[v] : (o.cimkek || []).join(', ');
+      return '<button class="row" data-a="beir" data-t="' + (K[mi] ? 'kerdoiv' : 'kozerzet') + '" data-d="' + o.datum + '" data-n="" data-k="' + (K[mi] ? mi : '') + '"><span class="mid"><span class="t">' + nagy(mikor(o.datum)) + '</span>' + (al ? '<span class="s">' + esc(al) + '</span>' : '') + '</span><strong style="font-weight:600">' + (mi === 'szeklet' ? v || '–' : v) + '</strong><span class="r">' + IK.jobbra + '</span></button>';
+    }).join('') + '</div><p class="note">Koppints egy sorra a javításhoz.</p>' : '';
+  }
+
   function kepTrend() {
     const mi = S.trend, h = ['<button class="round glass" data-a="vissza" aria-label="Vissza az értékekhez">' + IK.balra + '</button>', fej(TREND[mi]),
       seg('tav', [[30, '1 hónap'], [90, '3 hónap'], [365, '1 év'], [0, 'Mind']], S.tav)];
     if (mi === 'vernyomas') h.push('<div class="card pad"><span style="font-weight:600">Felső, napi átlag</span>' + grafikon('felso', '') + '</div><div class="card pad"><span style="font-weight:600">Alsó, napi átlag</span>' + grafikon('also', '') + '</div>');
+    else if (SAJATSK[mi]) {
+      const u = K[mi] && utolsoKerdoiv(mi, ma()), t = S.tav ? plusz(ma(), -S.tav) : '0';
+      h.push('<div class="card pad">' + grafikon(mi, K[mi] ? '/ ' + K[mi].ossz + ' pont' : mi === 'szeklet' ? 'típus' : '/ 10') + '</div>');
+      if (u) h.push('<div class="card pad"><p class="txt">' + [valtozas(u), tanacs(mi, u.pont)].filter(Boolean).join(' ') + (mi === 'who5' && u.pont >= 50 ? ' 50 pont alatt gyenge a jóllét.' : '') + '</p></div>');
+      if (mi === 'hangulat' || mi === 'fajas') h.push(cimkeTabla(mi, t));
+      h.push(trendLista(mi, t));
+      if (mi === 'fajas' || mi === 'szeklet') h.push('<p class="note">' + JELEK + '</p>');
+      return h.join('');
+    }
     else h.push('<div class="card pad">' + grafikon(mi, mi === 'pulzus' ? '/perc' : mi === 'zsir' ? '%' : 'kg') + '</div>');
     const tol = S.tav ? plusz(ma(), -S.tav) : '0';
     const l = (mi === 'suly' || mi === 'zsir' ? S.adat.suly.filter((o) => o[mi] != null) : S.adat.vernyomas).filter((o) => o.datum >= tol).slice(-60).reverse();
@@ -591,11 +715,16 @@
     const push = { be: 'be van kapcsolva ezen a telefonon', ki: 'nincs bekapcsolva ezen a telefonon', tiltva: 'a telefon beállításaiban le van tiltva', fokepernyo: 'a főképernyőről indított appban kapcsolható be', nincs: 'ez a böngésző nem tudja', ismeretlen: '' }[S.push];
     const h = [fej('Emlékeztetők'), '<div class="card plain">' + kapcs('pushvalt', S.push === 'be', 'Értesítés', push) +
       '<label class="row"><span class="mid"><span class="t">Reggel</span></span><input class="fld" type="time" data-c="reggel" value="' + b.reggel + '"></label>' +
-      '<label class="row"><span class="mid"><span class="t">Este</span><span class="s">csak vérnyomáshéten</span></span><input class="fld" type="time" data-c="este" value="' + b.este + '"></label>' +
+      '<label class="row"><span class="mid"><span class="t">Este</span><span class="s">' + (b.kozerzet ? 'minden nap' : b.who5 || b.has ? 'vérnyomáshéten, és ha kérdőív jön' : 'csak vérnyomáshéten') + '</span></span><input class="fld" type="time" data-c="este" value="' + b.este + '"></label>' +
       kapcs('ujraszol', b.ujra, 'Ha kimarad, szóljon újra', 'egyszer, egy óra múlva') + '</div>'];
     if (S.push === 'be') h.push('<button class="btn sec" data-a="proba">Próbaértesítés küldése</button>');
     const napok = (cim, k) => '<div class="pad" style="gap:10px"><span>' + cim + '</span><span class="dn">' + NR.map((n, i) => '<button data-a="nap" data-k="' + k + '" data-n="' + (i + 1) + '" aria-pressed="' + b[k].includes(i + 1) + '" aria-label="' + cim + ', ' + NAP[i] + '">' + n + '</button>').join('') + '</span></div>';
     h.push('<h2 class="label">Heti rend</h2><div class="card">' + napok('Súly', 'sulyNapok') + napok('Testzsír', 'zsirNapok') + '</div>');
+    if (ujabb()) {
+      const kov = (f) => { const u = utolsoKerdoiv(f, t), d = u ? plusz(u.datum, K[f].naponta) : t; return b[f] ? ', a következő: ' + (d <= t ? 'most esedékes' : rovid(d)) : ''; };
+      h.push('<h2 class="label">Közérzet és kérdőívek</h2><div class="card plain">' + kapcs('kozerzetvalt', b.kozerzet, 'Esti közérzet', 'naponta hangulat, hasfájás, széklet') + kapcs('who5valt', b.who5, 'Jóllét (WHO-5)', 'kéthetente' + kov('who5')) + kapcs('hasvalt', b.has, 'Hasi panaszok (' + K.has.nev() + ')', 'négyhetente' + kov('has')) + '</div>' +
+        '<p class="note">Egy este legfeljebb egy kérdőív jön. A címkéket a táblázat Beállítások lapján írhatod át (Esti címkék).</p>');
+    }
     h.push('<h2 class="label">Vérnyomáshét</h2><div class="card plain" role="radiogroup" aria-label="Milyen gyakran legyen vérnyomáshét">' + GYAK.map((g) => '<button class="row" style="min-height:48px" role="radio" aria-checked="' + (g[0] === b.gyakorisag) + '" data-a="gyak" data-n="' + g[0] + '"><span class="mid"><span class="t"' + (g[0] === b.gyakorisag ? ' style="font-weight:600"' : '') + '>' + g[1] + '</span></span><span style="color:var(--accent)">' + (g[0] === b.gyakorisag ? IK.pipa : '') + '</span></button>').join('') +
       '<label class="row"><span class="mid"><span class="t">Következő hét</span><span class="s">bármelyik napját választhatod</span></span><input class="fld" type="date" data-c="kezdet" value="' + elso + '"></label></div>' +
       '<p class="note">Hétfőtől vasárnapig, reggel és este két-két mérés. A következők: ' + kov.map(hetNev).join(', ').replace(/\.$/, '') + '.</p>');
@@ -640,6 +769,13 @@
       b.v = [r.suly != null ? kerek(r.suly, 1) : '', r.zsir != null ? kerek(r.zsir, 1) : ''];
       b.ido = r.ido || ''; b.van = r.suly != null || r.zsir != null;
       b.on = b.v[0] && !b.v[1] ? 1 : 0;
+    } else if (t === 'kozerzet') {
+      const r = kozerzetKor(d) || {};
+      b.v = { hangulat: r.hangulat, fajas: r.fajas, szeklet: r.szeklet, cimkek: (r.cimkek || []).slice() };
+      b.ido = r.ido || ''; b.van = !!r.datum;
+    } else if (t === 'kerdoiv') {
+      const r = kerdoivKor(d, kar);
+      b.fajta = kar; b.v = r ? r.v.slice() : [null, null, null, null, null]; b.ido = r ? r.ido : ''; b.van = !!r; b.lep = r ? 5 : 0;
     } else {
       b.napszak = napszak || (o < '11:00' ? 'Reggel' : o >= '18:00' ? 'Este' : 'Napközben');
       b.kar = kar || 'Bal';
@@ -656,6 +792,50 @@
     b.on = Math.max(0, b.v.indexOf(''));
   }
   const MEZO = ['Felső', 'Alsó', 'Pulzus'];
+  const beirCim = (b) => (b.t === 'suly' ? 'Súly és testzsír' : b.t === 'kozerzet' ? 'Közérzet' : b.t === 'kerdoiv' ? K[b.fajta].cim : 'Vérnyomás');
+
+  /* Csúsztatható skála: k az érték helye a beírásban, mi a színezés. */
+  const csP = (v) => ((v + 0.5) / 11 * 100).toFixed(2);
+  function csuszka(k, mi, v, nev, bal, jobb) {
+    const s = SAJATSK[mi], szin = Array.from({ length: 11 }, (_, i) => s.szin[s.h.filter((x) => i > x).length]);
+    return '<div class="cs" role="slider" tabindex="0" data-cs2="' + k + '" data-mi="' + mi + '" aria-label="' + nev + '" aria-valuemin="0" aria-valuemax="10"' + (v == null ? ' aria-valuetext="nincs megadva"' : ' aria-valuenow="' + v + '"') + '><div class="z">' + szin.map((c) => '<span style="flex:1;background:var(--z-' + c + ')"></span>').join('') + '</div><div class="m" style="left:' + csP(v || 0) + '%"' + (v == null ? ' hidden' : '') + '></div></div>' +
+      '<div class="csn" aria-hidden="true">' + szin.map((c, i) => '<span>' + i + '</span>').join('') + '</div><div class="vegek"><span>' + bal + '</span><span>' + jobb + '</span></div>';
+  }
+  const csFej = (q, k, mi, v, rag) => '<div class="between" style="align-items:center"><span class="q">' + q + '</span><span class="dev ' + (rag ? 'none' : elteres(mi, v).o) + '" data-csv="' + k + '" style="flex:none">' + csSzoveg(mi, v, rag) + '</span></div>';
+  const csSzoveg = (mi, v, rag) => (v == null ? '–' : rag ? v + rag : v + ', ' + elteres(mi, v).sz);
+  /* A húzás közben nem rajzol újra mindent, csak a jelölőt és a feliratot állítja. */
+  function csAllit(el, v) {
+    const b = S.beir, k = el.dataset.cs2, rag = b.t === 'kerdoiv' ? (k === '1' ? ' nap' : ' / 10') : '';
+    v = Math.max(0, Math.min(10, v));
+    if (b.v[k] === v) return;
+    b.v[k] = v; b.hiba = '';
+    const m = el.querySelector('.m'), f = $('entry').querySelector('[data-csv="' + k + '"]');
+    m.hidden = false; m.style.left = csP(v) + '%';
+    f.textContent = csSzoveg(el.dataset.mi, v, rag); if (!rag) f.className = 'dev ' + elteres(el.dataset.mi, v).o;
+    el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', f.textContent);
+    const e = $('entry').querySelector('.err'), o = $('entry').querySelector('#kosszeg');
+    if (e) e.remove();
+    if (o) o.innerHTML = osszegzes(b);
+  }
+  function osszegzes(b) {
+    if (b.v.some((x) => x == null)) return '<p class="txt">Az öt válasz után itt látod az eredményt.</p>';
+    const p = pontszam(b.fajta, b.v), v = valtozas({ fajta: b.fajta, datum: b.d, pont: p }), t = tanacs(b.fajta, p);
+    return '<div class="between"><span class="unit"><strong style="font-size:38px;line-height:44px;color:var(--ink)">' + p + '</strong> / ' + K[b.fajta].ossz + ' pont</span>' + dev(b.fajta, p) + '</div>' + savok(b.fajta, p) + (v ? '<p class="txt">' + v + '</p>' : '') + (t ? '<p class="txt">' + t + '</p>' : '');
+  }
+  function kozerzetLap(b) {
+    const v = b.v, cimkek = B().cimkek.concat(v.cimkek.filter((c) => !B().cimkek.includes(c)));
+    return '<div class="card kerd">' + csFej('Milyen volt a hangulatod?', 'hangulat', 'hangulat', v.hangulat) + csuszka('hangulat', 'hangulat', v.hangulat, 'Hangulat', 'nagyon rossz', 'nagyon jó') + '</div>' +
+      '<div class="card kerd">' + csFej('Mekkora volt a legerősebb hasfájásod?', 'fajas', 'fajas', v.fajas) + csuszka('fajas', 'fajas', v.fajas, 'Hasfájás', 'nem fájt', 'elviselhetetlen') + '</div>' +
+      '<div class="card kerd"><div class="between" style="align-items:center"><span class="q">Széklet</span><span class="dev ' + elteres('szeklet', v.szeklet).o + '">' + (v.szeklet == null ? '–' : elteres('szeklet', v.szeklet).sz) + '</span></div><div class="bris">' + SZEKLET.map((x, i) => '<button data-a="szeklet" data-n="' + i + '" aria-pressed="' + (v.szeklet === i) + '" aria-label="' + (i ? i + '. típus: ' : '') + x + '">' + szekletRajz(i) + (i || 'Nem volt') + '</button>').join('') + '</div><span class="note">' + (v.szeklet == null ? 'A legjellemzőbbet válaszd. Az 1-es a kemény, a 7-es a vízszerű.' : v.szeklet ? v.szeklet + '. típus: ' + SZEKLET[v.szeklet] + '.' : 'Ma nem volt széklet.') + '</span></div>' +
+      (cimkek.length ? '<div class="card kerd"><span class="q">Mi volt még ma? <span style="font-weight:400;color:var(--muted)">(nem kötelező)</span></span><div class="chips">' + cimkek.map((c) => '<button data-a="cimke" data-n="' + esc(c) + '" aria-pressed="' + v.cimkek.includes(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' : '');
+  }
+  function kerdoivLap(b) {
+    const k = K[b.fajta], ossz = '<div class="card kerd" id="kosszeg" aria-live="polite">' + osszegzes(b) + '</div>';
+    if (b.fajta === 'has') return '<p class="txt" style="padding:0 6px">Az elmúlt 10 napra gondolj.</p>' + k.kerdes.map((q, i) => '<div class="card kerd">' + csFej(q[0], i, 'fajas', b.v[i], i === 1 ? ' nap' : ' / 10') + csuszka(String(i), 'fajas', b.v[i], q[0], q[1], q[2]) + '</div>').join('') + ossz;
+    if (b.lep > 4) return ossz + '<div class="card plain">' + k.kerdes.map((q, i) => '<button class="row" data-a="lep" data-n="' + i + '"><span class="mid"><span class="s">' + q + '</span><span class="t">' + VALASZ[5 - b.v[i]] + '</span></span><span class="r">' + IK.jobbra + '</span></button>').join('') + '</div>';
+    return '<div class="pont" role="img" aria-label="' + (b.lep + 1) + '. kérdés az 5-ből">' + b.v.map((x, i) => '<i' + (i <= b.lep ? ' class="k"' : '') + '></i>').join('') + '</div><div style="padding:6px 6px 4px"><p class="txt">Az elmúlt két hétben</p><h2 style="margin:4px 0 0;font-size:24px;line-height:30px">' + k.kerdes[b.lep] + '</h2></div>' +
+      VALASZ.map((x, i) => '<button class="val" data-a="valasz" data-n="' + (5 - i) + '" aria-pressed="' + (b.v[b.lep] === 5 - i) + '">' + x + '</button>').join('') + (b.lep ? '<button class="btn del" style="color:var(--accent)" data-a="lep" data-n="' + (b.lep - 1) + '">Előző kérdés</button>' : '');
+  }
 
   function rajzolBeir() {
     const b = S.beir, el = $('entry');
@@ -683,7 +863,9 @@
       h += '<div class="card mini"><div class="cells">' + cell(0, 'Súly (kg)', e('suly')) + cell(1, 'Testzsír (%)', e('zsir')) + '</div></div>';
       const sk = (cim, mi, x) => (skala(mi, b.d) ? '<div class="card mini"><div class="between"><span>' + cim + '</span>' + (x == null ? '<span class="dev none">írd be az értéket</span>' : dev(mi, x, b.d)) + '</div><div style="padding:0 4px">' + savok(mi, x, b.d, true) + '</div></div>' : '');
       h += sk('Súly', 'suly', szam(b.v[0])) + sk('Testzsír', 'zsir', szam(b.v[1]));
-    } else {
+    } else if (b.t === 'kozerzet') h += kozerzetLap(b);
+    else if (b.t === 'kerdoiv') h += kerdoivLap(b);
+    else {
       h += seg('kar', [['Bal', 'Bal kar'], ['Jobb', 'Jobb kar']], b.kar);
       h += [0, 1].map((r) => '<div class="card mini"><div class="between"><b style="font-weight:600">' + (r + 1) + '. mérés</b><span style="color:var(--muted)">' + (r ? 'várj előtte 1–2 percet' : '') + '</span></div><div class="cells">' + MEZO.map((l, i) => cell(r * 3 + i, l)).join('') + '</div></div>').join('');
       const m = meresek(b.v), a = m.length && atlag([{ meresek: m }]);
@@ -691,9 +873,10 @@
     }
     if (b.hiba) h += '<p class="err" role="alert">' + b.hiba + '</p>';
     if (b.van) h += '<button class="btn del" data-a="torol">Mérés törlése</button>';
-    el.innerHTML = '<div class="entry" role="dialog" aria-modal="true" aria-label="' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '"><div class="top"><button class="round glass" data-a="bezar" aria-label="Bezárás">' + IK.x + '</button><button class="ttl" data-a="mikor" aria-expanded="' + b.mikor + '"><b>' + (b.t === 'suly' ? 'Súly és testzsír' : 'Vérnyomás') + '</b><span>' + idopont + IK.le + '</span></button><span></span></div><div class="body">' + h + '</div>' +
-      '<div class="foot"><button class="btn" data-a="ment">Mentés</button></div><div class="keys"><div>' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', b.t === 'suly' ? ',' : '', '0', '<'].map((k) => (k ? '<button class="' + (k === '<' || k === ',' ? 'fn' : '') + '" data-a="gomb" data-k="' + (k === '<' ? 'torol' : k) + '" aria-label="' + (k === '<' ? 'Törlés' : k === ',' ? 'Tizedesvessző' : k) + '">' + (k === '<' ? IK.torol : k) + '</button>' : '<span></span>')).join('') + '</div></div></div>';
-    el.querySelector('.body').scrollTop = gorg;
+    el.innerHTML = '<div class="entry" role="dialog" aria-modal="true" aria-label="' + beirCim(b) + '"><div class="top"><button class="round glass" data-a="bezar" aria-label="Bezárás">' + IK.x + '</button><button class="ttl" data-a="mikor" aria-expanded="' + b.mikor + '"><b>' + beirCim(b) + '</b><span>' + idopont + IK.le + '</span></button><span></span></div><div class="body">' + h + '</div>' +
+      (b.t === 'kozerzet' || b.t === 'kerdoiv' ? (b.t === 'kerdoiv' && b.fajta === 'who5' && b.lep < 5 ? '' : '<div class="foot sima"><button class="btn" data-a="ment">Mentés</button></div>') + '</div>' : '<div class="foot"><button class="btn" data-a="ment">Mentés</button></div><div class="keys"><div>' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', b.t === 'suly' ? ',' : '', '0', '<'].map((k) => (k ? '<button class="' + (k === '<' || k === ',' ? 'fn' : '') + '" data-a="gomb" data-k="' + (k === '<' ? 'torol' : k) + '" aria-label="' + (k === '<' ? 'Törlés' : k === ',' ? 'Tizedesvessző' : k) + '">' + (k === '<' ? IK.torol : k) + '</button>' : '<span></span>')).join('') + '</div></div></div>');
+    el.querySelector('.body').scrollTop = b.felul ? 0 : gorg;
+    b.felul = false;
     csuszas(el);
     if (nyilik && mozoghat()) el.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 420, easing: SIMA });
   }
@@ -734,6 +917,14 @@
       if (z != null && (z < 3 || z > 70)) return hibas('A testzsír 3 és 70% között lehet.');
       if (b.regi) modosit('torles', ['suly', b.regi]);
       modosit('sulyMentes', [{ datum: b.d, ido: ido, suly: s, zsir: z }]);
+    } else if (b.t === 'kozerzet') {
+      const v = b.v, o = { datum: b.d, ido: ido, hangulat: v.hangulat == null ? null : v.hangulat, fajas: v.fajas == null ? null : v.fajas, szeklet: v.szeklet == null ? null : v.szeklet, cimkek: v.cimkek };
+      if (o.hangulat == null && o.fajas == null && o.szeklet == null) return hibas('Jelölj be legalább egy értéket.');
+      modosit('kozerzetMentes', [o]);
+      if (ssz(ma()) - ssz(b.d) < 2) nehezNap(o);
+    } else if (b.t === 'kerdoiv') {
+      if (b.v.some((x) => x == null)) return hibas('Mind az öt kérdésre válaszolj.');
+      modosit('kerdoivMentes', [{ datum: b.d, ido: ido, fajta: b.fajta, v: b.v }]);
     } else {
       const m = meresek(b.v);
       if (!m.length) return hibas('Írd be a felső és az alsó értéket.');
@@ -751,6 +942,12 @@
 
   function figyelmeztet(a) {
     parbeszed('<h2>Ez nagyon magas érték: ' + a.f + '/' + a.a + '</h2><p class="txt">Pihenj 5 percet, és mérd újra. Ha így marad, még ma hívj orvost.</p><p class="txt"><strong>Azonnal hívd a 112-t</strong>, ha mellkasi fájdalmad, légszomjad, zsibbadásod vagy gyengeséged van, vagy látás- vagy beszédzavarod.</p><a class="btn" href="tel:112">112 hívása</a><button class="btn sec" data-a="dlgbe">Értem</button>');
+  }
+  function nehezNap(o) {
+    const h = [];
+    if (o.hangulat != null && o.hangulat < 3) h.push('<h2>Nehéz napod volt</h2><p class="txt">Ha jólesne beszélni valakivel, a 116‑123‑as lelkisegély éjjel-nappal, ingyen hívható. Ha veszélyben érzed magad, hívd a 112‑t.</p><p class="txt">Ha két hétnél tovább tart, beszélj a háziorvosoddal.</p><a class="btn sec" href="tel:116123">116‑123 hívása</a>');
+    if (o.fajas > 7) h.push('<h2>Erős hasfájást jelöltél</h2><p class="txt">Ha nem múlik, erősödik, vagy láz, hányás, véres széklet társul hozzá, még ma hívj orvost. Hirtelen, elviselhetetlen fájdalomnál hívd a 112‑t.</p>');
+    if (h.length) parbeszed(h.join('') + '<button class="btn" data-a="dlgbe">Értem</button>');
   }
   function parbeszed(h) { $('dlg').innerHTML = h ? '<div class="dlg" role="alertdialog" aria-modal="true"><div>' + h + '</div></div>' : ''; if (h) { const f = $('dlg').querySelector('button, a'); if (f) f.focus(); } }
 
@@ -810,10 +1007,11 @@
     try { await hivas('proba', [olvas(TAR.push, {}).vegpont]); uzen('Elküldve. Pár másodpercen belül megjön.'); } catch (h) { uzen(h.message, true); }
   }
   /* Az értesítés szövegét a telefon rakja össze ebből, így az Apple szerverén semmi nem megy át. */
+  function kovetkezoKerdoiv(f) { const u = utolsoKerdoiv(f, ma()); return B()[f] ? (u ? plusz(u.datum, K[f].naponta) : ma()) : null; }
   async function ertesitoAdat() {
     if (!S.adat || !('caches' in window)) return;
     const d = ma(), b = B();
-    const adat = { url: location.href.split('#')[0], sulyNapok: b.sulyNapok, zsirNapok: b.zsirNapok, kezdet: b.kezdet, gyakorisag: b.gyakorisag, datum: d, kesz: teendok(d).filter((t) => t.kesz).map((t) => t.napszak + t.tipus) };
+    const adat = { url: location.href.split('#')[0], sulyNapok: b.sulyNapok, zsirNapok: b.zsirNapok, kezdet: b.kezdet, gyakorisag: b.gyakorisag, kozerzet: !!b.kozerzet, kerdoiv: [kovetkezoKerdoiv('who5'), kovetkezoKerdoiv('has')], datum: d, kesz: teendok(d).filter((t) => t.kesz).map((t) => t.napszak + t.tipus) };
     try { await (await caches.open('merce-adat')).put('ertesites.json', new Response(JSON.stringify(adat), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
     if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
   }
@@ -887,7 +1085,19 @@
     vissza: () => { S.trend = null; rajzol(); scrollTo(0, 0); },
     tav: (e) => { S.tav = Number(e.n); S.pont = {}; rajzol(); },
     het: (e) => { S.het = e.h; rajzol(); },
-    beir: (e) => beirNyit(e.t, e.d, e.n, e.k),
+    beir: (e) => { parbeszed(''); beirNyit(e.t, e.d, e.n, e.k); },
+    kerdoivek: () => parbeszed('<h2>Melyik kérdőív?</h2><p class="txt">Bármikor kitöltheted, a következő ettől a naptól számolódik.</p>' + ['who5', 'has'].map((f) => '<button class="btn sec" data-a="beir" data-t="kerdoiv" data-d="' + ma() + '" data-n="" data-k="' + f + '">' + K[f].cim + ' (' + K[f].nev() + ')</button>').join('') + '<button class="btn del" style="color:var(--accent)" data-a="dlgbe">Mégse</button>'),
+    szeklet: (e) => { const v = S.beir.v, n = Number(e.n); v.szeklet = v.szeklet === n ? null : n; S.beir.hiba = ''; rajzolBeir(); },
+    cimke: (e) => { const v = S.beir.v; v.cimkek = v.cimkek.includes(e.n) ? v.cimkek.filter((x) => x !== e.n) : v.cimkek.concat(e.n); rajzolBeir(); },
+    lep: (e) => { S.beir.lep = Number(e.n); S.beir.felul = true; rajzolBeir(); },
+    valasz: (e) => {
+      const b = S.beir, l = b.lep;
+      if (b.var) return;
+      b.v[l] = Number(e.n); b.hiba = ''; b.var = true;
+      rajzolBeir();
+      setTimeout(() => { b.var = false; if (S.beir !== b) return; const u = b.v.indexOf(null); b.lep = u < 0 ? 5 : u; b.felul = true; rajzolBeir(); }, 180);
+    },
+    kozerzetvalt: () => beall({ kozerzet: !B().kozerzet }), who5valt: () => beall({ who5: !B().who5 }), hasvalt: () => beall({ has: !B().has }),
     mezo: (e) => { S.beir.on = Number(e.i); S.beir.uj = true; rajzolBeir(); },
     gomb: (e) => gomb(e.k),
     kar: (e) => { const b = S.beir, v = b.v, volt = b.van; b.kar = e.n; if (volt || vernyomasKor(b.d, b.napszak, b.kar)) vernyomasBe(b); else b.v = v; rajzolBeir(); },
@@ -896,7 +1106,7 @@
     bezar: () => { S.beir = null; rajzolBeir(); rajzol(); },
     ment: ment,
     torol: () => parbeszed('<h2>Törlöd ezt a mérést?</h2><p class="txt">A táblázatból is kikerül, és nem hozható vissza.</p><button class="btn del" data-a="torolbiztos">Törlés</button><button class="btn sec" data-a="dlgbe">Mégse</button>'),
-    torolbiztos: () => { const b = S.beir; parbeszed(''); S.beir = null; rajzolBeir(); modosit('torles', [b.t, b.t === 'suly' ? { datum: b.d } : { datum: b.d, napszak: b.napszak, kar: b.kar }]); uzen('Törölve.'); },
+    torolbiztos: () => { const b = S.beir; parbeszed(''); S.beir = null; rajzolBeir(); modosit('torles', [b.t, b.t === 'suly' || b.t === 'kozerzet' ? { datum: b.d } : b.t === 'kerdoiv' ? { datum: b.d, fajta: b.fajta } : { datum: b.d, napszak: b.napszak, kar: b.kar }]); uzen('Törölve.'); },
     dlgbe: () => parbeszed(''),
     ujra: () => { S.gond = ''; rajzol(); kuld(); },
     ujlink: () => { CONN = null; rajzol(); scrollTo(0, 0); },
@@ -916,7 +1126,7 @@
   document.addEventListener('change', (ev) => {
     const el = ev.target, k = el.dataset && el.dataset.c, v = el.value;
     if (!k) return;
-    if (k === 'beirnap') { if (v && v <= ma()) { const b = S.beir, regi = b.v, volt = b.van; b.d = v; if (b.t === 'suly') { if (volt || sulyNapon(v)) { beirNyit('suly', v); S.beir.mikor = true; } } else if (volt || vernyomasKor(v, b.napszak, b.kar)) vernyomasBe(b); else b.v = regi; } rajzolBeir(); return; }
+    if (k === 'beirnap') { if (v && v <= ma()) { const b = S.beir, regi = b.v, volt = b.van; b.d = v; if (b.t !== 'vernyomas') { if (volt || { suly: sulyNapon(v), kozerzet: kozerzetKor(v), kerdoiv: kerdoivKor(v, b.fajta) }[b.t]) { beirNyit(b.t, v, '', b.fajta); S.beir.mikor = true; } } else if (volt || vernyomasKor(v, b.napszak, b.kar)) vernyomasBe(b); else b.v = regi; } rajzolBeir(); return; }
     if ((k === 'reggel' || k === 'este') && v && v !== B()[k]) beall({ [k]: v });
     if (k === 'kezdet' && v) { if (hetfo(v) < hetfo(ma())) uzen('Mai vagy későbbi napot válassz.', true); else beall({ kezdet: hetfo(v) }); }
     if (k === 'magassag') { const n = Number(v); if (n >= 120 && n <= 230) beall({ magassag: n }); else uzen('A magasság 120 és 230 cm között lehet.', true); }
@@ -924,9 +1134,28 @@
   document.addEventListener('focusout', (ev) => { if (ev.target.dataset && ev.target.dataset.c && !S.beir) setTimeout(rajzol, 60); });
   document.addEventListener('keydown', (ev) => {
     if (!S.beir || ev.metaKey || ev.ctrlKey || ev.target.tagName === 'INPUT' || $('dlg').innerHTML) return;
+    if (S.beir.t === 'kozerzet' || S.beir.t === 'kerdoiv') {
+      const cs = ev.target.closest && ev.target.closest('.cs'), l = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+      if (cs && l) { const v = S.beir.v[cs.dataset.cs2]; csAllit(cs, v == null ? 5 : v + l); ev.preventDefault(); } else if (ev.key === 'Escape') MUV.bezar();
+      return;
+    }
     if (/^\d$/.test(ev.key)) gomb(ev.key); else if (ev.key === ',' || ev.key === '.') gomb(','); else if (ev.key === 'Backspace') gomb('torol'); else if (ev.key === 'Escape') MUV.bezar(); else return;
     ev.preventDefault();
   });
+  /* Skála állítása: koppintás vagy vízszintes húzás. Függőleges mozdulatra a lap görög, az érték nem változik. */
+  let fog = null;
+  const csErtek = (ev) => { const r = fog.el.getBoundingClientRect(); csAllit(fog.el, Math.floor((ev.clientX - r.left) / r.width * 11)); };
+  const csVege = () => { if (fog) fog.el.classList.remove('huz'); fog = null; };
+  document.addEventListener('pointerdown', (ev) => { const el = ev.target.closest && ev.target.closest('.cs'); if (el && !(ev.button > 0)) fog = { el: el, id: ev.pointerId, x: ev.clientX, y: ev.clientY, huz: false }; });
+  document.addEventListener('pointermove', (ev) => {
+    if (!fog || ev.pointerId !== fog.id) return;
+    const dx = Math.abs(ev.clientX - fog.x), dy = Math.abs(ev.clientY - fog.y);
+    if (!fog.huz && dx > 4 && dx > dy) { fog.huz = true; fog.el.classList.add('huz'); }
+    if (fog.huz) csErtek(ev);
+  });
+  document.addEventListener('pointerup', (ev) => { if (!fog || ev.pointerId !== fog.id) return; if (fog.huz || (Math.abs(ev.clientX - fog.x) < 8 && Math.abs(ev.clientY - fog.y) < 8)) csErtek(ev); csVege(); });
+  document.addEventListener('pointercancel', csVege);
+
   const grafMozog = (ev) => {
     const g = ev.target.closest && ev.target.closest('svg.chart');
     if (!g) return;
@@ -959,7 +1188,7 @@
     await pushAllapot();
     rajzol();
   }
-  if (S.adat) ertesitoAdat();
+  if (S.adat) { kiegeszit(S.adat); ertesitoAdat(); }
   indul();
 })();
 </script>

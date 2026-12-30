@@ -1,5 +1,5 @@
 /* Mérce: háttérfolyamat. Fogadja az értesítést, és térerő nélkül is megnyitja az appot. */
-const HEJ = 'merce-hej-3', ADAT = 'merce-adat';
+const HEJ = 'merce-hej-4', ADAT = 'merce-adat';
 const FAJLOK = ['./', 'index.html', 'manifest.webmanifest', 'ikon.png'];
 
 self.addEventListener('install', (e) => {
@@ -36,6 +36,8 @@ function hianyzik(a, most) {
     if (a.sulyNapok.includes(n)) ki.push('súly');
     if (a.zsirNapok.includes(n)) ki.push('testzsír');
   }
+  if (este && a.kozerzet && !kesz('kozerzet')) ki.push('közérzet');
+  if (este && !kesz('kerdoiv') && (a.kerdoiv || []).some((x) => x && x <= d)) ki.push('kérdőív');
   const het = (ssz(d) - n + 1 - ssz(a.kezdet)) / 7;
   if (het >= 0 && het % a.gyakorisag === 0 && !kesz('vernyomas')) ki.push('vérnyomás');
   return ki;
@@ -48,7 +50,7 @@ self.addEventListener('push', (e) => {
     try { mit = a ? hianyzik(a, new Date()) : []; } catch (h) {}
     const s = mit.join(', ');
     if (self.navigator.setAppBadge && mit.length) self.navigator.setAppBadge(mit.length).catch(() => {});
-    await self.registration.showNotification('Ideje mérni', { body: s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Koppints az értékek beírásához.', icon: 'ikon.png', tag: 'merce', renotify: true });
+    await self.registration.showNotification(mit.length && mit.every((x) => x === 'közérzet' || x === 'kérdőív') ? 'Milyen napod volt?' : 'Ideje mérni', { body: s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Koppints az értékek beírásához.', icon: 'ikon.png', tag: 'merce', renotify: true });
   })());
 });
 
