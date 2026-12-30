@@ -389,7 +389,7 @@
   const VALASZ = ['Végig', 'Az idő nagy részében', 'Az idő több mint felében', 'Az idő kevesebb mint felében', 'Néha', 'Soha'];    // 5 … 0 pont
   /* A hasi kérdőív nevét a táblázat adja. A WHO-5 magyar kérdései: Susánszky és mtsai, 2006. */
   const K = {
-    who5: { nev: () => 'WHO-5', cim: 'Jóllét', naponta: 14, max: 5, szorzo: 4, ossz: 100, ugras: 10, al: '5 kérdés az elmúlt két hétről',
+    who5: { nev: () => 'WHO-5', cim: 'Jóllét', naponta: 7, max: 5, szorzo: 4, ossz: 100, ugras: 10, al: '5 kérdés az elmúlt két hétről',
       kerdes: ['Milyen gyakran érezted magad vidámnak és jókedvűnek?', 'Milyen gyakran érezted magad nyugodtnak és ellazultnak?', 'Milyen gyakran érezted magad aktívnak és élénknek?', 'Milyen gyakran érezted magad ébredéskor frissnek és élénknek?', 'Milyen gyakran voltak a napjaid tele számodra érdekes dolgokkal?'] },
     has: { nev: () => S.adat.hasNev || 'Hasi', cim: 'Hasi panaszok', naponta: 28, max: 10, szorzo: 10, ossz: 500, ugras: 50, al: '5 kérdés az elmúlt 10 napról',
       kerdes: [['Mennyire volt erős a hasfájásod?', 'nem fájt', 'nagyon erős'], ['A 10 napból hány napon fájt a hasad?', '0 nap', '10 nap'], ['Mennyire volt puffadt vagy feszülő a hasad?', 'semennyire', 'nagyon'], ['Mennyire vagy elégedetlen a székeléseddel?', 'elégedett vagyok', 'nagyon elégedetlen'], ['Mennyire zavarják a hasi panaszok az életedet?', 'semennyire', 'teljesen']] }
@@ -722,7 +722,7 @@
     h.push('<h2 class="label">Heti rend</h2><div class="card">' + napok('Súly', 'sulyNapok') + napok('Testzsír', 'zsirNapok') + '</div>');
     if (ujabb()) {
       const kov = (f) => { const u = utolsoKerdoiv(f, t), d = u ? plusz(u.datum, K[f].naponta) : t; return b[f] ? ', a következő: ' + (d <= t ? 'most esedékes' : rovid(d)) : ''; };
-      h.push('<h2 class="label">Közérzet és kérdőívek</h2><div class="card plain">' + kapcs('kozerzetvalt', b.kozerzet, 'Esti közérzet', 'naponta hangulat, hasfájás, széklet') + kapcs('who5valt', b.who5, 'Jóllét (WHO-5)', 'kéthetente' + kov('who5')) + kapcs('hasvalt', b.has, 'Hasi panaszok (' + K.has.nev() + ')', 'négyhetente' + kov('has')) + '</div>' +
+      h.push('<h2 class="label">Közérzet és kérdőívek</h2><div class="card plain">' + kapcs('kozerzetvalt', b.kozerzet, 'Esti közérzet', 'naponta hangulat, hasfájás, széklet') + kapcs('who5valt', b.who5, 'Jóllét (WHO-5)', 'hetente' + kov('who5')) + kapcs('hasvalt', b.has, 'Hasi panaszok (' + K.has.nev() + ')', 'négyhetente' + kov('has')) + '</div>' +
         '<p class="note">Egy este legfeljebb egy kérdőív jön. A címkéket a táblázat Beállítások lapján írhatod át (Esti címkék).</p>');
     }
     h.push('<h2 class="label">Vérnyomáshét</h2><div class="card plain" role="radiogroup" aria-label="Milyen gyakran legyen vérnyomáshét">' + GYAK.map((g) => '<button class="row" style="min-height:48px" role="radio" aria-checked="' + (g[0] === b.gyakorisag) + '" data-a="gyak" data-n="' + g[0] + '"><span class="mid"><span class="t"' + (g[0] === b.gyakorisag ? ' style="font-weight:600"' : '') + '>' + g[1] + '</span></span><span style="color:var(--accent)">' + (g[0] === b.gyakorisag ? IK.pipa : '') + '</span></button>').join('') +
